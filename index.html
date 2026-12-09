@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ыбырай мұрасы — тәрбие бастауы · Педагогикалық идеялар фестивалі</title>
+<style>
+@font-face{font-family:"Mont";src:url(fonts/Montserrat-Regular.ttf);font-weight:400}
+@font-face{font-family:"Mont";src:url(fonts/Montserrat-Medium.ttf);font-weight:500}
+@font-face{font-family:"Mont";src:url(fonts/Montserrat-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Mont";src:url(fonts/Montserrat-Bold.ttf);font-weight:700}
+@font-face{font-family:"Mont";src:url(fonts/Montserrat-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:"Play";src:url(fonts/PlayfairDisplay-VF.ttf);font-weight:400 900;font-style:normal}
+@font-face{font-family:"Play";src:url(fonts/PlayfairDisplay-Italic-VF.ttf);font-weight:400 900;font-style:italic}
+
+:root{
+  --ink:#f6eedb; --muted:#c9bfa8; --dim:#8d8676;
+  --gold:#e9b44c; --gold2:#ffd98a; --sky:#35b8cc; --red:#d0603f; --green:#8fc06a; --violet:#b892e6;
+  --card:rgba(255,248,230,.06); --line:rgba(233,180,76,.28);
+  --p:0; /* презентация прогресі 0..1 */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#070a1a;color:var(--ink);font-family:"Mont",Arial,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+/* ---------- аспан фоны ---------- */
+#sky{position:fixed;inset:0;z-index:0;
+  background:linear-gradient(180deg,#060918 0%,#0d1433 55%,#1a1f45 100%)}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}
+#dawn{position:fixed;left:-20%;right:-20%;bottom:-30%;height:80%;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,170,90,.75) 0%,rgba(233,120,70,.35) 35%,rgba(120,60,90,0) 70%);
+  opacity:calc(var(--p) * var(--p));transition:opacity 1.2s}
+
+/* ---------- сахна 1600×900 ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;z-index:2}
+.slide{position:absolute;inset:0;padding:70px 110px 90px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.slide.on{opacity:1;visibility:visible}
+.rv{opacity:0;transform:translateY(26px)}
+.slide.in .rv{animation:rv .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 110ms + 150ms)}
+@keyframes rv{to{opacity:1;transform:none}}
+
+/* ою-өрнек жиектері */
+.orn{position:absolute;left:0;right:0;height:34px;opacity:.55;z-index:1;pointer-events:none}
+.orn.top{top:14px}.orn.bot{bottom:58px;transform:scaleY(-1)}
+
+/* шам */
+#lamp{position:absolute;right:44px;top:34px;width:74px;height:120px;z-index:5;transition:all 1.2s cubic-bezier(.4,.1,.2,1)}
+#lamp .glow{position:absolute;left:50%;top:38%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,200,110,.55) 0%,rgba(255,170,80,.16) 35%,rgba(255,170,80,0) 65%);
+  transform:scale(calc(.25 + var(--p) * .9));opacity:calc(.35 + var(--p) * .65);transition:transform 1.2s,opacity 1.2s;pointer-events:none}
+#lamp svg{position:relative;width:100%;height:100%;overflow:visible}
+.flame{transform-origin:37px 48px;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.94,1.06) rotate(2deg)}100%{transform:scale(1.04,.96) rotate(-1deg)}}
+body.final #lamp{right:50%;top:96px;width:120px;height:195px;margin-right:-60px}
+
+/* типографика */
+.kicker{font:600 15px/1 "Mont";letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:"Play",Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:58px;margin:14px 0 26px}
+h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
+.lead{font-size:24px;line-height:1.5;color:var(--muted);max-width:880px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--line);border-radius:40px;font:500 15px "Mont";color:var(--muted);background:rgba(10,14,36,.4)}
+.chip b{color:var(--gold)}
+.card{background:var(--card);border:1px solid rgba(255,240,210,.12);border-radius:22px;backdrop-filter:blur(3px)}
+
+/* ---------- 1. HOOK ---------- */
+#s1 .wrap{display:grid;grid-template-columns:1fr 560px;gap:70px;height:100%;align-items:center}
+#s1 h1{font-size:82px;margin:26px 0 24px}
+#s1 .sub{font-size:24px;line-height:1.45;color:var(--muted);max-width:720px}
+#s1 .author{margin-top:42px;display:flex;gap:18px;align-items:center}
+#s1 .author .bar{width:4px;height:70px;background:var(--gold);border-radius:3px}
+#s1 .author b{display:block;font:700 22px "Mont";margin-bottom:6px}
+#s1 .author span{font-size:16px;color:var(--muted);line-height:1.5}
+.grid108{display:grid;grid-template-columns:repeat(12,1fr);gap:9px;padding:30px;position:relative}
+.grid108 i{display:block;aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.08);transform:scale(0);transition:transform .35s,background .6s,opacity .6s,box-shadow .6s}
+.grid108 i.v{transform:scale(1)}
+.grid108.dim i{opacity:.25}
+.grid108 i.one{opacity:1!important;background:var(--gold);box-shadow:0 0 0 4px rgba(233,180,76,.25),0 0 30px 8px rgba(255,190,90,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(233,180,76,.12),0 0 46px 14px rgba(255,190,90,.85)}}
+.count{display:flex;align-items:baseline;justify-content:center;gap:22px;font-family:"Play";margin-top:8px}
+.count .n{font-size:110px;font-weight:800;line-height:1}
+.count .n.g{color:var(--gold)}
+.count .sep{font-size:70px;color:var(--dim)}
+.count-cap{display:flex;justify-content:space-around;font-size:16px;color:var(--muted);text-align:center;margin-top:6px}
+.count-cap span{max-width:220px}
+.q{margin-top:22px;text-align:center;font:italic 500 25px "Play";color:var(--gold2);opacity:0;transition:opacity 1s}
+.q.v{opacity:1}
+
+/* ---------- 2. ӨМІР ЖОЛЫ ---------- */
+#s2 .wrap{display:grid;grid-template-columns:360px 1fr;gap:70px}
+.portrait{position:relative;width:340px;height:450px;margin-top:20px}
+.portrait .ph{position:absolute;inset:18px;border-radius:170px 170px 24px 24px;overflow:hidden;
+  background:#ddd url(img/ybyrai.jpg) center 20%/cover;filter:sepia(.55) contrast(1.05) brightness(.95);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.portrait svg{position:absolute;inset:0;width:100%;height:100%}
+.portrait .cap{position:absolute;left:0;right:0;bottom:-58px;text-align:center;font:italic 600 26px "Play";color:var(--gold2)}
+.portrait .cap small{display:block;font:500 15px "Mont";font-style:normal;color:var(--muted);margin-top:4px}
+.tl{position:relative;margin-top:6px;padding-left:34px}
+.tl:before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--gold),rgba(233,180,76,.1))}
+.tl li{list-style:none;position:relative;display:grid;grid-template-columns:110px 1fr;gap:18px;padding:9px 0;align-items:baseline}
+.tl li:before{content:"";position:absolute;left:-31px;top:17px;width:14px;height:14px;border-radius:50%;background:#0d1433;border:3px solid var(--gold)}
+.tl li.hot:before{background:var(--gold);box-shadow:0 0 18px 4px rgba(255,190,90,.7)}
+.tl .y{font:800 30px "Play";color:var(--gold)}
+.tl .t{font-size:20px;line-height:1.4}
+.tl .t small{display:block;font-size:15.5px;color:var(--muted);margin-top:2px}
+.letter{margin-top:20px;padding:22px 28px;border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(233,180,76,.12),rgba(233,180,76,0));border-radius:0 16px 16px 0}
+.letter p{font:italic 500 21px/1.5 "Play"}
+.letter cite{display:block;margin-top:8px;font:500 14.5px "Mont";color:var(--muted);font-style:normal}
+
+/* ---------- 3. МАҚСАТ ---------- */
+.goal{padding:30px 38px;font:500 27px/1.45 "Play";border-radius:24px;position:relative;
+  background:linear-gradient(135deg,rgba(233,180,76,.16),rgba(53,184,204,.07));border:1px solid var(--line)}
+.goal b{color:var(--gold2);font-weight:700}
+.goal .tag{position:absolute;top:-15px;left:34px;background:var(--gold);color:#1b1407;font:800 13px "Mont";letter-spacing:.18em;padding:6px 14px;border-radius:20px}
+.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px}
+.task{padding:28px 24px 26px;position:relative;overflow:hidden}
+.task .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;margin-bottom:18px}
+.task .ic svg{width:34px;height:34px}
+.task h3{font:700 20px/1.25 "Mont";margin-bottom:10px}
+.task p{font-size:16.5px;line-height:1.5;color:var(--muted)}
+.task .no{position:absolute;right:16px;top:6px;font:800 64px "Play";opacity:.08}
+.why{margin-top:30px;display:flex;gap:14px;align-items:center;font-size:19px;color:var(--muted)}
+.why b{color:var(--ink)}
+.plus{font:700 26px "Play";color:var(--gold)}
+
+/* ---------- 4. МАЗМҰН ---------- */
+.hours{display:flex;gap:7px;margin:6px 0 30px}
+.hours i{flex:1;height:64px;border-radius:9px;background:var(--c);opacity:.9;transition:transform .3s,opacity .3s,filter .3s;position:relative}
+.hours i:after{content:attr(data-n);position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 12px "Mont";color:rgba(0,0,0,.55)}
+.hours.focus i{opacity:.18;filter:saturate(.3)}
+.hours.focus i.f{opacity:1;filter:none;transform:translateY(-8px)}
+.parts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.part{padding:22px 20px;border-top:5px solid var(--c);cursor:pointer;transition:transform .25s,background .25s}
+.part:hover,.part.f{transform:translateY(-6px);background:rgba(255,248,230,.11)}
+.part .h{font:800 44px/1 "Play";color:var(--c)}
+.part .h small{font:600 16px "Mont";color:var(--muted);margin-left:6px}
+.part h3{font:700 18px/1.3 "Mont";margin:12px 0 10px}
+.part p{font-size:15px;line-height:1.5;color:var(--muted)}
+.values{margin-top:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.values .lbl{font:600 17px "Mont";color:var(--gold);margin-right:6px}
+.val{padding:10px 18px;border-radius:40px;font:600 16px "Mont";background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+
+/* ---------- 5. СӨЙЛЕУ ---------- */
+.speech{display:grid;grid-template-columns:1fr 330px 1fr;grid-template-rows:1fr 1fr;gap:24px 30px;height:600px;margin-top:-6px}
+.sp{padding:28px 30px}
+.sp .k{font:800 14px "Mont";letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-bottom:10px}
+.sp h3{font:700 25px/1.25 "Play";margin-bottom:12px}
+.sp ul{list-style:none}
+.sp li{font-size:17.5px;line-height:1.5;color:var(--muted);padding-left:22px;position:relative;margin:5px 0}
+.sp li:before{content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;border-radius:2px;background:var(--c);transform:rotate(45deg)}
+.core{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.core .ring{width:290px;height:290px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle,rgba(233,180,76,.25),rgba(233,180,76,0) 70%);border:2px dashed var(--line)}
+.core .ring:before{content:"";position:absolute;inset:26px;border-radius:50%;border:1px solid var(--line)}
+.core .ring div{font:italic 600 27px/1.3 "Play";color:var(--gold2);padding:0 40px}
+.core p{margin-top:22px;font-size:16px;color:var(--muted);line-height:1.5}
+
+/* ---------- 6. ӘДІСТЕР ---------- */
+.tabs{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.tab{padding:12px 20px;border-radius:40px;font:600 16.5px "Mont";border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);transition:.25s}
+.tab:hover{background:rgba(255,255,255,.1)}
+.tab.on{background:var(--gold);color:#1b1407;border-color:var(--gold)}
+.pane{display:none;height:560px}
+.pane.on{display:block;animation:rv .5s forwards}
+.hint{font-size:17px;color:var(--muted);margin-bottom:18px}
+.hint b{color:var(--gold2)}
+/* себет */
+.works{display:flex;gap:14px;flex-wrap:wrap;min-height:64px;margin-bottom:26px}
+.work{padding:14px 20px;border-radius:14px;background:#fff6e0;color:#2a1d08;font:700 17px "Mont";cursor:grab;user-select:none;touch-action:none;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s}
+.work:hover{transform:translateY(-3px)}
+.work.sel{box-shadow:0 0 0 4px var(--gold),0 10px 26px rgba(0,0,0,.4)}
+.work.ghost{position:fixed;z-index:999;pointer-events:none;transform:rotate(-3deg) scale(1.05)}
+.baskets{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.basket{height:250px;border-radius:24px 24px 60px 60px;border:2px dashed rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;padding:16px 12px;gap:10px;position:relative;transition:.25s;cursor:pointer;
+  background:repeating-linear-gradient(45deg,rgba(233,180,76,.05) 0 10px,rgba(233,180,76,.1) 10px 20px)}
+.basket .bn{font:700 19px "Play";color:var(--gold2);text-align:center;min-height:50px;display:flex;align-items:center}
+.basket.over{border-color:var(--gold);background:rgba(233,180,76,.18);transform:scale(1.03)}
+.basket .work{cursor:default;font-size:15px;padding:10px 14px;text-align:center}
+.basket.ok{border-style:solid;border-color:var(--green)}
+.basket.bad{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.score{margin-top:20px;font:600 19px "Mont";color:var(--green);min-height:28px}
+.reset{font:600 14px "Mont";color:var(--muted);text-decoration:underline;margin-left:14px}
+/* екі шешім */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.story .txt{padding:28px 32px;font:500 21px/1.6 "Play"}
+.story .txt b{color:var(--gold2)}
+.choices{display:flex;flex-direction:column;gap:16px}
+.choice{text-align:left;padding:22px 26px;border-radius:20px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);transition:.3s}
+.choice:hover{border-color:var(--gold)}
+.choice .who{font:800 15px "Mont";letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.choice .what{font:600 20px/1.4 "Mont";margin-top:6px}
+.choice .res{max-height:0;overflow:hidden;transition:max-height .5s,margin .5s;font-size:17px;line-height:1.5;color:var(--muted)}
+.choice.open .res{max-height:200px;margin-top:12px}
+.choice.open{border-color:var(--c);background:rgba(255,255,255,.08)}
+.tps{display:flex;gap:10px;align-items:center;margin-top:6px}
+.tps .st{flex:1;padding:12px;border-radius:14px;text-align:center;font:700 16px "Mont";background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:.3s}
+.tps .st.on{background:var(--sky);color:#04212a;border-color:var(--sky)}
+.tps .st small{display:block;font:500 13px "Mont";margin-top:3px;opacity:.8}
+.tps button{padding:12px 18px;border-radius:14px;background:var(--gold);color:#1b1407;font:700 15px "Mont";white-space:nowrap}
+/* хат */
+.letterpad{display:grid;grid-template-columns:1fr 360px;gap:30px}
+.paper{background:#f7ecd2;color:#2b1f0c;border-radius:6px;padding:40px 52px;min-height:470px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(transparent 0 43px,rgba(120,90,40,.22) 43px 44px);background-position:0 30px}
+.paper:before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:rgba(200,80,60,.35)}
+.paper .to{font:italic 700 26px/44px "Play";color:#7a3d14}
+.paper .ln{font:500 21px/44px "Play";outline:none;min-height:44px}
+.paper .ln .st{font-weight:700;color:#5a3a10}
+.paper .ln .ed{color:#2d4f8a;font-style:italic}
+.paper .ln .ed:empty:before{content:"... (жазыңыз)";color:rgba(45,79,138,.45)}
+.pick{display:flex;flex-direction:column;gap:12px}
+.pick button{text-align:left;padding:16px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);font:600 17px "Mont"}
+.pick button.on{border-color:var(--gold);background:rgba(233,180,76,.15)}
+.pick small{display:block;font:500 14px "Mont";color:var(--muted);margin-top:4px}
+/* QR-квест */
+.quest{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;perspective:1200px}
+.station{height:400px;position:relative;transform-style:preserve-3d;transition:transform .7s;cursor:pointer}
+.station.flip{transform:rotateY(180deg)}
+.station .f,.station .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:26px 22px;display:flex;flex-direction:column}
+.station .f{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.15);align-items:center;justify-content:center;text-align:center;gap:18px}
+.station .f .num{font:800 16px "Mont";letter-spacing:.2em;color:var(--c)}
+.station .f h4{font:700 22px/1.3 "Play"}
+.station .f .qr{width:110px;height:110px;padding:10px;border-radius:14px;background:#fff6e0}
+.station .f .tap{font-size:14px;color:var(--dim)}
+.station .b{transform:rotateY(180deg);background:#fff6e0;color:#2a1d08;gap:12px}
+.station .b .num{font:800 14px "Mont";letter-spacing:.2em;color:#9a5a12}
+.station .b p{font:600 19px/1.45 "Play"}
+.station .b .ans{margin-top:auto;padding:12px 14px;border-radius:12px;background:#2a1d08;color:#ffd98a;font:600 16px/1.4 "Mont";display:none;animation:rv .4s forwards}
+.station .b .ans.v{display:block}
+.station .b button.show{margin-top:auto;padding:10px;border-radius:12px;border:2px solid #2a1d08;font:700 14px "Mont";color:#2a1d08}
+/* бүгінгі өмір */
+.today{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;perspective:1200px}
+.tcard{height:330px;position:relative;transform-style:preserve-3d;transition:transform .7s;cursor:pointer}
+.tcard.flip{transform:rotateY(180deg)}
+.tcard>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:30px 26px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:16px}
+.tcard .f{background:linear-gradient(160deg,rgba(233,180,76,.22),rgba(233,180,76,.04));border:1px solid var(--line)}
+.tcard .f h4{font:italic 700 30px/1.25 "Play";color:var(--gold2)}
+.tcard .f span{font-size:14px;color:var(--dim)}
+.tcard .b{transform:rotateY(180deg);background:linear-gradient(160deg,#35b8cc,#1f7f93);color:#04212a}
+.tcard .b h4{font:800 28px/1.25 "Mont"}
+.tcard .b p{font:500 17px/1.45 "Mont"}
+
+/* ---------- 7. ТИІМДІЛІК ---------- */
+#s7 .wrap{display:grid;grid-template-columns:520px 1fr;gap:60px;height:640px}
+.tree{position:relative}
+.tree svg{width:100%;height:600px;overflow:visible}
+.tree .leaf{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.tree.grow .leaf{transform:scale(1)}
+.tree .trunk{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 1.6s ease}
+.tree.grow .trunk{stroke-dashoffset:0}
+.tree .quote{position:absolute;left:0;right:0;bottom:-10px;text-align:center;font:italic 600 22px/1.4 "Play";color:var(--gold2)}
+.tree .quote small{display:block;font:500 14px "Mont";font-style:normal;color:var(--muted);margin-top:4px}
+.inds{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.ind{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:20px 24px;align-items:center}
+.ind .n{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 26px "Play";color:#1b1407;background:var(--c)}
+.ind h3{font:700 20px "Mont";margin-bottom:6px}
+.ind p{font-size:16.5px;line-height:1.5;color:var(--muted)}
+.tools{margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- 8. ЖЕТІСТІКТЕР ---------- */
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.medal{padding:30px 28px;display:flex;gap:22px;align-items:flex-start}
+.medal .m{flex:none;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 35% 30%,#fff1c4,var(--c) 55%,#6b4a12);box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 -4px 10px rgba(0,0,0,.25)}
+.medal .m svg{width:36px;height:36px}
+.medal h3{font:700 21px/1.3 "Mont";margin-bottom:8px}
+.medal p{font-size:16.5px;line-height:1.5;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:34px;border-top:1px solid var(--line);padding-top:26px}
+.stats div{text-align:center;border-right:1px solid rgba(255,255,255,.08)}
+.stats div:last-child{border:0}
+.stats b{display:block;font:800 76px/1 "Play";color:var(--gold2)}
+.stats span{font:500 17px "Mont";color:var(--muted)}
+.medal.wide{grid-column:span 3;align-items:center;background:linear-gradient(90deg,rgba(143,192,106,.18),rgba(143,192,106,.03));border-color:rgba(143,192,106,.35)}
+.medal.wide h3{font:700 26px "Play"}
+
+/* ---------- 9. ҚОРЫТЫНДЫ ---------- */
+#s9{text-align:center;padding-top:310px}
+#s9 .poem{font:italic 600 44px/1.35 "Play";color:var(--gold2);text-shadow:0 4px 30px rgba(255,170,80,.4)}
+#s9 .poem small{display:block;font:500 17px "Mont";font-style:normal;color:var(--muted);margin-top:10px;letter-spacing:.06em}
+#s9 .sum{max-width:1020px;margin:34px auto 0;font-size:23px;line-height:1.55;color:var(--ink)}
+#s9 .sum b{color:var(--gold2)}
+#s9 .thanks{margin-top:42px;font:800 64px "Play";letter-spacing:.02em}
+#s9 .thanks span{display:block;font:500 19px "Mont";color:var(--muted);margin-top:8px;letter-spacing:0}
+
+/* ---------- төменгі панель ---------- */
+#bar{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 28px;z-index:6;
+  background:linear-gradient(0deg,rgba(5,7,20,.85),rgba(5,7,20,0))}
+#bar .brand{font:600 13.5px "Mont";color:var(--dim);white-space:nowrap}
+#segs{flex:1;display:flex;gap:4px;height:8px;position:relative}
+#segs i{height:100%;border-radius:4px;background:rgba(255,255,255,.12);cursor:pointer;position:relative;overflow:hidden;transition:background .3s}
+#segs i.done{background:rgba(233,180,76,.5)}
+#segs i.cur{background:rgba(233,180,76,.25)}
+#segs i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold)}
+#segs i.over b{background:var(--red)}
+#bar .nav{display:flex;gap:6px}
+#bar .nav button,#bar .btn{height:36px;min-width:36px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.07);font:600 14px "Mont";color:var(--muted)}
+#bar .nav button:hover,#bar .btn:hover{background:rgba(255,255,255,.15);color:var(--ink)}
+#timer{font:700 15px "Mont";font-variant-numeric:tabular-nums;color:var(--ink);background:rgba(255,255,255,.07);height:36px;padding:0 14px;border-radius:10px;display:flex;align-items:center;gap:8px}
+#timer.run{background:rgba(233,180,76,.18);color:var(--gold2)}
+#timer.late{background:rgba(208,96,63,.35);color:#ffd6c8}
+#num{font:600 14px "Mont";color:var(--dim);min-width:46px;text-align:right}
+
+/* мәтін панелі (спикерге) */
+#notes{position:fixed;top:0;right:0;bottom:0;width:440px;z-index:20;background:rgba(8,10,26,.97);border-left:1px solid var(--line);
+  padding:28px 30px;transform:translateX(100%);transition:transform .4s;display:flex;flex-direction:column;gap:14px}
+#notes.on{transform:none}
+#notes .h{display:flex;justify-content:space-between;align-items:center}
+#notes .h b{font:700 13px "Mont";letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+#notes .h button{font-size:22px;color:var(--muted)}
+#notes h4{font:700 22px "Play"}
+#notes .plan{font:600 14px "Mont";color:var(--sky)}
+#notes .txt{flex:1;overflow:auto;font:500 18.5px/1.65 "Mont";color:#efe6d0;padding-right:6px}
+#notes .txt i{color:var(--gold2)}
+#notes .next{font-size:14px;color:var(--dim);border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+#help{position:fixed;inset:0;z-index:30;background:rgba(4,6,16,.8);display:none;place-items:center}
+#help.on{display:grid}
+#help .box{background:#0f1430;border:1px solid var(--line);border-radius:22px;padding:34px 40px;max-width:560px;font-size:17px;line-height:1.9}
+#help kbd{display:inline-block;min-width:32px;text-align:center;padding:1px 9px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font:700 14px "Mont";margin-right:8px}
+#help h3{font:700 26px "Play";margin-bottom:10px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div id="sky"><canvas id="stars"></canvas></div>
+<div id="dawn"></div>
+
+<div id="stage">
+  <!-- ою-өрнек (қошқар мүйіз) -->
+  <svg class="orn top" preserveAspectRatio="none" viewBox="0 0 1600 34"><defs>
+    <pattern id="horn" width="80" height="34" patternUnits="userSpaceOnUse">
+      <path d="M40 31 C40 18 31 8 22 10 C14 12 14 22 21 23 C26 24 27 18 23 17 M40 31 C40 18 49 8 58 10 C66 12 66 22 59 23 C54 24 53 18 57 17 M2 31 H78" fill="none" stroke="#e9b44c" stroke-width="2.2" stroke-linecap="round"/>
+    </pattern></defs><rect width="1600" height="34" fill="url(#horn)"/></svg>
+  <svg class="orn bot" preserveAspectRatio="none" viewBox="0 0 1600 34"><rect width="1600" height="34" fill="url(#horn)"/></svg>
+
+  <!-- шам: презентация алға жылжыған сайын жалыны үлкейеді -->
+  <div id="lamp" title="Шамнан шырақ жағылар">
+    <div class="glow"></div>
+    <svg viewBox="0 0 74 120">
+      <defs>
+        <radialGradient id="fl" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffc85a"/><stop offset="1" stop-color="#ff7a2a"/></radialGradient>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".5" stop-color="#e9b44c"/><stop offset="1" stop-color="#7a4c14"/></linearGradient>
+      </defs>
+      <path d="M22 20 Q22 6 37 4 Q52 6 52 20 L50 60 L24 60 Z" fill="rgba(255,240,210,.12)" stroke="rgba(255,240,210,.45)" stroke-width="1.5"/>
+      <g class="flame"><path id="flamePath" d="M37 22 C44 32 45 40 41 46 C39 49 35 49 33 46 C29 40 30 32 37 22 Z" fill="url(#fl)"/></g>
+      <rect x="20" y="58" width="34" height="8" rx="3" fill="url(#br)"/>
+      <path d="M14 70 Q37 62 60 70 L56 96 Q37 104 18 96 Z" fill="url(#br)"/>
+      <rect x="26" y="100" width="22" height="6" rx="2" fill="url(#br)"/>
+      <path d="M12 114 Q37 104 62 114 Z" fill="url(#br)"/>
+    </svg>
+  </div>
+
+  <!-- 1 ======================================================= -->
+  <section class="slide" id="s1" data-sec="40" data-title="Кіріспе: 108 және 1">
+    <div class="wrap">
+      <div>
+        <span class="chip rv" style="--i:0"><b>Педагогикалық идеялар фестивалі</b> · TEDx форматы · 7 минут</span>
+        <h1 class="rv" style="--i:1">Ыбырай мұрасы&nbsp;—<br><em>тәрбие бастауы</em></h1>
+        <p class="sub rv" style="--i:2">Бастауыш сыныптарға арналған 34 сағаттық <b style="color:var(--ink)">«Ыбырайтану»</b> авторлық курсы: ұлы ағартушының мұрасы арқылы адамгершілік пен ұлттық құндылықтарды тәрбиелеу</p>
+        <div class="author rv" style="--i:3"><div class="bar"></div><div><b>Жумабаева Роза Зейнелгабиденовна</b><span>Бастауыш сынып мұғалімі, педагог-шебер · «Ы. Алтынсарин» төсбелгісінің иегері<br>Астана қ., М. Мақатаев атындағы №74 мектеп-гимназиясы</span></div></div>
+      </div>
+      <div class="rv" style="--i:2">
+        <div class="grid108 card" id="g108"></div>
+        <div class="count"><span class="n" id="c108">0</span><span class="sep">:</span><span class="n g" id="c1">?</span></div>
+        <div class="count-cap"><span>тақырып · 2-сынып «Әдебиеттік оқу», 1-бөлім</span><span>Ыбырай шығармасы</span></div>
+        <div class="q" id="q1">Балалар әдебиетінің атасына — бір-ақ тақырып…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 ======================================================= -->
+  <section class="slide" id="s2" data-sec="50" data-title="Ыбырай кім?">
+    <div class="wrap">
+      <div class="portrait rv" style="--i:0">
+        <div class="ph"></div>
+        <svg viewBox="0 0 340 450"><path d="M18 432 V188 A152 152 0 0 1 322 188 V432 Z" fill="none" stroke="#e9b44c" stroke-width="2"/><path d="M6 444 V186 A164 164 0 0 1 334 186 V444 Z" fill="none" stroke="#e9b44c" stroke-width="1" opacity=".5"/>
+          <path d="M170 6 C170 22 158 30 150 28 C143 26 144 17 150 17 M170 6 C170 22 182 30 190 28 C197 26 196 17 190 17" fill="none" stroke="#e9b44c" stroke-width="2"/></svg>
+        <div class="cap">Ыбырай Алтынсарин<small>1841 – 1889 · ағартушы-педагог, жазушы</small></div>
+      </div>
+      <div>
+        <div class="kicker rv" style="--i:0">Шамнан шырақ жағылар</div>
+        <h2 class="rv" style="--i:1">Бір ұстаз — <em>бүкіл даланың</em> жарығы</h2>
+        <ul class="tl">
+          <li class="rv" style="--i:2"><span class="y">1841</span><span class="t">Қостанай өңірінде дүниеге келді<small>Атасы Балғожа бидің тәрбиесінде өсті</small></span></li>
+          <li class="rv" style="--i:3"><span class="y">1850</span><span class="t">Орынбордағы қазақ балаларына арналған мектепке түсті</span></li>
+          <li class="rv hot" style="--i:4"><span class="y">1864</span><span class="t">8 қаңтар — Торғайда мектеп ашты: <b>14 қазақ баласы</b></span></li>
+          <li class="rv" style="--i:5"><span class="y">1879</span><span class="t">Торғай облысы мектептерінің инспекторы · «Қазақ хрестоматиясы»</span></li>
+          <li class="rv" style="--i:6"><span class="y">1883</span><span class="t">Торғайда қолөнер мектебі — даладағы тұңғыш техникалық оқу орны</span></li>
+          <li class="rv hot" style="--i:7"><span class="y">1887</span><span class="t">Ырғызда <b>қыздарға арналған</b> мектеп-интернат ашты</span></li>
+        </ul>
+        <div class="letter rv" style="--i:8"><p>«…мектеп ашылды, оған 14 қазақ баласы кірді… Бұл балалар небәрі үш айдың ішінде орысша, татарша жаза білетін болды»</p><cite>Ы. Алтынсарин, Н. И. Ильминскийге хат, 1864</cite></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ======================================================= -->
+  <section class="slide" id="s3" data-sec="45" data-title="Мақсаты мен міндеттері">
+    <div class="kicker rv" style="--i:0">1 · Мақсаттары мен міндеттері</div>
+    <h2 class="rv" style="--i:1">Олқылықтан — <em>«Ыбырайтану»</em> курсына</h2>
+    <div class="goal rv" style="--i:2"><span class="tag">МАҚСАТ</span>Ыбырай Алтынсариннің өмірі мен <b>педагогикалық, әдеби мұрасын</b> меңгерту арқылы бастауыш сынып оқушыларының бойында <b>рухани-адамгершілік қасиеттер мен ұлттық құндылықтарды</b> қалыптастыру, ұлы педагог идеяларын заманауи білім берумен сабақтастыру.</div>
+    <div class="tasks">
+      <div class="task card rv" style="--i:3"><span class="no">1</span><div class="ic" style="background:rgba(233,180,76,.18)"><svg viewBox="0 0 24 24" fill="none" stroke="#e9b44c" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/><path d="M18 8h2v9a2 2 0 0 1-2 2"/></svg></div><h3>Тарихи-танымдық</h3><p>Өмір жолы, тұңғыш мектептер мен қыздар училищесін ашқан ағартушылық қызметі</p></div>
+      <div class="task card rv" style="--i:4"><span class="no">2</span><div class="ic" style="background:rgba(53,184,204,.18)"><svg viewBox="0 0 24 24" fill="none" stroke="#35b8cc" stroke-width="1.8" stroke-linecap="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6z"/><path d="M12 6v14.5"/></svg></div><h3>Әдеби-талдау</h3><p>«Қазақ хрестоматиясындағы» өлеңдер мен әңгімелерден, кейіпкерлер әрекетінен өмірлік сабақ алу</p></div>
+      <div class="task card rv" style="--i:5"><span class="no">3</span><div class="ic" style="background:rgba(208,96,63,.2)"><svg viewBox="0 0 24 24" fill="none" stroke="#e57a58" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><h3>Құндылықтық-тәрбиелік</h3><p>Адалдық, еңбекқорлық, білімге құштарлық, мейірімділік, үлкенге құрмет, отансүйгіштік</p></div>
+      <div class="task card rv" style="--i:6"><span class="no">4</span><div class="ic" style="background:rgba(143,192,106,.2)"><svg viewBox="0 0 24 24" fill="none" stroke="#8fc06a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div><h3>Әдістемелік-тәжірибелік</h3><p>Жүйелі курсты тәжірибеге енгізіп, әріптестерге тиімді әдістерді ұсыну</p></div>
+    </div>
+    <div class="why rv" style="--i:7"><b>Өзектілігі:</b> жаһандану дәуірі <span class="plus">+</span> оқулықтағы олқылық <span class="plus">=</span> ұлттық тәрбиеге жүйелі курс қажет</div>
+  </section>
+
+  <!-- 4 ======================================================= -->
+  <section class="slide" id="s4" data-sec="50" data-title="Мазмұны: 34 сағат">
+    <div class="kicker rv" style="--i:0">2 · Мазмұны</div>
+    <h2 class="rv" style="--i:1"><em>34 сағат</em> · 5 бөлім · 5 құндылық</h2>
+    <div class="hours rv" style="--i:2" id="hours"></div>
+    <div class="parts" id="parts">
+      <div class="part card rv" style="--i:3;--c:var(--gold)" data-p="0"><div class="h">5<small>сағат</small></div><h3>Өмір жолы</h3><p>Балалық шағы, Балғожа би тәрбиесі, Орынбор мектебі, алғашқы ұстаздығы</p></div>
+      <div class="part card rv" style="--i:4;--c:var(--sky)" data-p="1"><div class="h">6<small>сағат</small></div><h3>Педагогикалық қызметі</h3><p>Тұңғыш мектептер, қыздар мектебі, қазақ әліпбиі, әдістемелік еңбектері</p></div>
+      <div class="part card rv" style="--i:5;--c:var(--red)" data-p="2"><div class="h">10<small>сағат</small></div><h3>Әдеби шығармашылығы</h3><p>«Кел, балалар, оқылық!», «Әке мен бала», «Асыл шөп», «Мейірімді бала», «Бай баласы мен жарлы баласы»</p></div>
+      <div class="part card rv" style="--i:6;--c:var(--green)" data-p="3"><div class="h">8<small>сағат</small></div><h3>Тәрбиелік мәні</h3><p>Бес құндылық, тәлімдік нақылдар, ұлттық болмыс пен дәстүр</p></div>
+      <div class="part card rv" style="--i:7;--c:var(--violet)" data-p="4"><div class="h">5<small>сағат</small></div><h3>Шығармашылық</h3><p>Эссе, сурет, өлең байқаулары, сахналық қойылым, шағын зерттеу жобалары</p></div>
+    </div>
+    <div class="values rv" style="--i:8"><span class="lbl">Әр шығарма — бір құндылық:</span><span class="val">Адалдық пен әділдік</span><span class="val">Еңбекқорлық</span><span class="val">Білімге құштарлық</span><span class="val">Мейірімділік пен қамқорлық</span><span class="val">Ұлтжандылық</span></div>
+  </section>
+
+  <!-- 5 ======================================================= -->
+  <section class="slide" id="s5" data-sec="40" data-title="Сөйлеуді ұйымдастыру">
+    <div class="kicker rv" style="--i:0">3 · Сөйлеуді дұрыс ұйымдастыру</div>
+    <h2 class="rv" style="--i:1">Ыбырай тілі — <em>баланың сөйлеу мектебі</em></h2>
+    <div class="speech">
+      <div class="sp card rv" style="--i:2;--c:var(--gold)"><div class="k">Әдеби-көркемдік</div><h3>Мәнерлеп оқу мен сахналау</h3><ul><li>Шығарманы мәнерлеп оқу, мазмұндау</li><li>Кейіпкер диалогтарымен рөлдік ойын</li><li>Шағын сахналық қойылымдар</li></ul></div>
+      <div class="core rv" style="--i:2"><div class="ring"><div>таза, қарапайым, ғибратты тіл</div></div><p>Мақсат — баланың ойын жүйелі,<br>дәлелді әрі көркем жеткізуі</p></div>
+      <div class="sp card rv" style="--i:3;--c:var(--sky)"><div class="k">Кейс-стади</div><h3>Жағдаят пен пікірталас</h3><ul><li>«Әке мен бала», «Шеше мен бала» жағдаяттары</li><li>Өз көзқарасын дәлелдеп қорғау</li></ul></div>
+      <div class="sp card rv" style="--i:4;--c:var(--red)"><div class="k">Шығармашылық жазылым</div><h3>Эссе, өлең, шешендік</h3><ul><li>Әсер бойынша шағын эссе, өлең</li><li>Нақыл сөздер мен мақалды орынды қолдану</li><li>Жоба мен презентация қорғау</li></ul></div>
+      <div class="sp card rv" style="--i:5;--c:var(--green)"><div class="k">АКТ</div><h3>Тыңдалым мен айтылым</h3><ul><li>Деректі фильмдер, аудиоматериалдар</li><li>Көрген-білгенін логикалық бірізділікпен баяндау</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 6 ======================================================= -->
+  <section class="slide" id="s6" data-sec="90" data-title="Әдістер: бірге сынап көрейік">
+    <div class="kicker rv" style="--i:0">Тиімді әдіс-тәсілдер · аудиториямен бірге</div>
+    <h2 class="rv" style="--i:1;margin-bottom:18px">Қазір <em>бірге сынап көрейік!</em></h2>
+    <div class="tabs rv" style="--i:2" id="tabs">
+      <button class="tab on" data-t="p1">Құндылықтар себеті</button>
+      <button class="tab" data-t="p2">Бір оқиға — екі шешім</button>
+      <button class="tab" data-t="p3">Кейіпкерге хат</button>
+      <button class="tab" data-t="p4">QR-квест</button>
+      <button class="tab" data-t="p5">Бүгінгі өмірмен байланыстыр</button>
+    </div>
+    <div class="rv" style="--i:3">
+      <!-- себет -->
+      <div class="pane on" id="p1">
+        <p class="hint">Шығарманы <b>сүйреп</b> (немесе басып, сосын себетті басып) сәйкес құндылық себетіне салыңыз.</p>
+        <div class="works" id="works"></div>
+        <div class="baskets" id="baskets"></div>
+        <div class="score" id="score"></div>
+      </div>
+      <!-- екі шешім -->
+      <div class="pane" id="p2">
+        <div class="story">
+          <div class="txt card"><b>«Бай баласы мен жарлы баласы»</b><br>Ел көшкенде Асан мен Үсен ойнап жүріп, жұртта қалып қойды. Үйге келсе — ауыл жоқ, құр жұрты жатыр…<br><br><span style="color:var(--gold2)">Сен кімнің орнында болар едің? Неліктен?</span>
+            <div class="tps" style="margin-top:22px" id="tps"><div class="st">Ойлан<small>жеке</small></div><div class="st">Жұптас<small>көршіңмен</small></div><div class="st">Бөліс<small>сыныпқа</small></div><button id="tpsBtn">▶ 3 × 20 сек</button></div>
+          </div>
+          <div class="choices">
+            <button class="choice" style="--c:var(--red)"><div class="who">1-шешім · Асан</div><div class="what">Айқай салып жылай бастады</div><div class="res">«Енді қайсысына түсеміз?» деп әр қадамда жылай берді. Жылағанмен ешнәрсе өнбейді…</div></button>
+            <button class="choice" style="--c:var(--green)"><div class="who">2-шешім · Үсен</div><div class="what">«Жылағанмен ешнәрсе өнбес» — ойланып, жол іздеді</div><div class="res">Ине, пышақ сынығы, қыл тауып алды; малдың жас тезегіне қарап, бүгінгі көштің сүрлеуін тапты. <b style="color:var(--ink)">Құндылық: тапқырлық, дербестік, өмірлік дағды.</b></div></button>
+            <p class="hint" style="margin:6px 0 0">Сахналық көрініс: 1-топ — Асан, 2-топ — Үсен, 3-топ екеуін салыстырады.</p>
+          </div>
+        </div>
+      </div>
+      <!-- хат -->
+      <div class="pane" id="p3">
+        <div class="letterpad">
+          <div class="paper" id="paper"></div>
+          <div class="pick" id="heroes">
+            <p class="hint" style="margin:0">Кейіпкерді таңдап, сөйлемді жалғастырыңыз:</p>
+            <button class="on" data-h="«Әке мен бала» әңгімесіндегі балаға">«Әке мен бала»<small>Ескі тағаны алмаған бала</small></button>
+            <button data-h="«Асыл шөп» әңгімесіндегі Бәтимаға">«Асыл шөп»<small>Ауырды «сабыр» шөбімен жеңілдеткен Бәтима</small></button>
+            <button data-h="«Мейірімді бала» әңгімесіндегі қызға">«Мейірімді бала»<small>Әкесі үшін өз қолын ұсынған қыз</small></button>
+            <button data-h="«Бай баласы мен жарлы баласы» әңгімесіндегі Үсенге">«Бай баласы мен жарлы баласы»<small>Тапқыр Үсен</small></button>
+          </div>
+        </div>
+      </div>
+      <!-- квест -->
+      <div class="pane" id="p4">
+        <p class="hint">Сыныптың әр бұрышында — QR-станция. Карточканы басып, тапсырманы ашыңыз. <b>Нәтиже:</b> ізденіс, топтық жұмыс, цифрлық сауаттылық.</p>
+        <div class="quest" id="quest"></div>
+      </div>
+      <!-- бүгінгі өмір -->
+      <div class="pane" id="p5">
+        <p class="hint">Карточканы аударыңыз: шығарманың сабағы бүгінгі өмірде қалай көрінеді? Оқушылар <b>өз өмірінен мысал</b> келтіреді.</p>
+        <div class="today" id="today"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ======================================================= -->
+  <section class="slide" id="s7" data-sec="40" data-title="Тиімділікті бағалау">
+    <div class="wrap">
+      <div class="tree rv" style="--i:1" id="tree">
+        <svg viewBox="0 0 520 600">
+          <defs><radialGradient id="lf" cx="40%" cy="35%"><stop offset="0" stop-color="#cfe9a6"/><stop offset="1" stop-color="#5f9a45"/></radialGradient></defs>
+          <ellipse cx="260" cy="560" rx="170" ry="16" fill="rgba(0,0,0,.35)"/>
+          <path class="trunk" d="M260 560 C258 470 262 400 260 300 C259 240 260 190 260 150" stroke="#9a6a38" stroke-width="26" fill="none" stroke-linecap="round"/>
+          <path class="trunk" d="M260 380 C230 350 190 340 150 330 M260 330 C290 300 330 290 372 282 M260 250 C232 225 200 212 170 205 M260 200 C285 180 312 172 338 168" stroke="#9a6a38" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <!-- қазық: күтім белгісі -->
+          <path d="M300 560 L300 330" stroke="#e9b44c" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          <path d="M262 470 Q282 462 300 470 M262 390 Q282 382 300 390" stroke="#e9b44c" stroke-width="3" fill="none"/>
+          <g class="leaf" style="transition-delay:.9s"><circle cx="140" cy="318" r="52" fill="url(#lf)"/><text x="140" y="326" text-anchor="middle" font-family="Play" font-weight="800" font-size="30" fill="#1b2a10">1</text></g>
+          <g class="leaf" style="transition-delay:1.2s"><circle cx="384" cy="272" r="56" fill="url(#lf)"/><text x="384" y="281" text-anchor="middle" font-family="Play" font-weight="800" font-size="30" fill="#1b2a10">2</text></g>
+          <g class="leaf" style="transition-delay:1.5s"><circle cx="160" cy="190" r="50" fill="url(#lf)"/><text x="160" y="199" text-anchor="middle" font-family="Play" font-weight="800" font-size="30" fill="#1b2a10">3</text></g>
+          <g class="leaf" style="transition-delay:1.8s"><circle cx="350" cy="150" r="52" fill="url(#lf)"/><text x="350" y="159" text-anchor="middle" font-family="Play" font-weight="800" font-size="30" fill="#1b2a10">4</text></g>
+          <g class="leaf" style="transition-delay:2.1s"><circle cx="260" cy="96" r="62" fill="url(#lf)"/><path d="M244 96 l11 11 22-24" stroke="#1b2a10" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg>
+        <div class="quote">«Сен жас ағашсың, саған да күтім керек»<small>Ы. Алтынсарин, «Бақша ағаштары»</small></div>
+      </div>
+      <div>
+        <div class="kicker rv" style="--i:0">4 · Тиімділікті бағалау</div>
+        <h2 class="rv" style="--i:1">Нәтиже — <em>ағаштай өседі</em></h2>
+        <div class="inds">
+          <div class="ind card rv" style="--i:2;--c:var(--gold)"><div class="n">1</div><div><h3>Білімдік-танымдық</h3><p>Ыбырайдың өмірбаянын, ағартушылық еңбегін біледі; өлеңдерін жатқа айтып, әңгімелерінің идеясын талдайды</p></div></div>
+          <div class="ind card rv" style="--i:3;--c:var(--sky)"><div class="n">2</div><div><h3>Тілдік-коммуникативтік</h3><p>Сөздік қоры байиды; ойын әдеби тіл нормасына сай жүйелі, анық, дәлелді жеткізеді</p></div></div>
+          <div class="ind card rv" style="--i:4;--c:var(--red)"><div class="n">3</div><div><h3>Тәрбиелік-құндылықтық</h3><p>Еңбекқорлық, адалдық, үлкенге ізет, кішіге қамқорлық нақты іс-әрекетінде көрінеді</p></div></div>
+          <div class="ind card rv" style="--i:5;--c:var(--green)"><div class="n">4</div><div><h3>Шығармашылық-рефлексиялық</h3><p>Портфолио (эссе, сурет, жоба), сахналық қойылымдағы белсенділік, ата-ана мен мұғалім кері байланысы</p></div></div>
+        </div>
+        <div class="tools rv" style="--i:6"><span class="chip">Критериалды бағалау</span><span class="chip">Кешенді бақылау</span><span class="chip">Портфолио</span><span class="chip">Қорытынды диагностика</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 ======================================================= -->
+  <section class="slide" id="s8" data-sec="30" data-title="Жеке жетістіктер">
+    <div class="kicker rv" style="--i:0">5 · Жеке жетістіктер</div>
+    <h2 class="rv" style="--i:1">Идея <em>іске асты</em></h2>
+    <div class="ach">
+      <div class="medal card rv" style="--i:2;--c:#e9b44c"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2608" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg></div><div><h3>Педагог-шебер</h3><p>Ең жоғары біліктілік санатының иегері</p></div></div>
+      <div class="medal card rv" style="--i:3;--c:#d9a441"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2608" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13l-2 8 5.5-3 5.5 3-2-8"/></svg></div><div><h3>«Ы. Алтынсарин» төсбелгісі</h3><p>Білім беру саласындағы ерекше еңбегі үшін</p></div></div>
+      <div class="medal card rv" style="--i:4;--c:#35b8cc"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="#06303a" stroke-width="2" stroke-linecap="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6z"/><path d="M12 6v14.5"/></svg></div><div><h3>Авторлық бағдарлама</h3><p>34 сағаттық «Ыбырайтану» курсы мен хрестоматиялық жинақ №74 мектеп-гимназиясында енгізілді</p></div></div>
+      <div class="medal card rv" style="--i:5;--c:#d0603f"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1206" stroke-width="2" stroke-linecap="round"><path d="M4 18V8l8-4 8 4v10"/><path d="M2 20h20M8 18v-6M12 18v-6M16 18v-6"/></svg></div><div><h3>Республикалық конференция</h3><p>«Ыбырай Алтынсарин педагогикасы және рухани құндылықтар» — іс-тәжірибе таратылды</p></div></div>
+      <div class="medal card rv" style="--i:6;--c:#b892e6;grid-column:span 2"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1440" stroke-width="2" stroke-linecap="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div><h3>Ең басты жетістік — оқушыларым</h3><p>Мектепішілік және қалалық мәнерлеп оқу байқаулары, шығармашылық эссе мен зерттеу жобалары сайыстарында жүлделі орындар</p></div></div>
+    </div>
+    <div class="stats rv" style="--i:7">
+      <div><b>34</b><span>сағаттық авторлық курс</span></div>
+      <div><b>5</b><span>бөлім · 5 құндылық</span></div>
+      <div><b>6</b><span>интерактив әдіс</span></div>
+      <div><b>1</b><span>хрестоматиялық жинақ</span></div>
+    </div>
+  </section>
+
+  <!-- 9 ======================================================= -->
+  <section class="slide" id="s9" data-sec="35" data-title="Қорытынды">
+    <div class="poem rv" style="--i:1">«Кел, балалар, оқылық!<br>Оқығанды көңілге ықыласпен тоқылық!»<small>Ы. АЛТЫНСАРИН</small></div>
+    <p class="sum rv" style="--i:3">Ыбырай мұрасы — мұражайдағы жәдігер емес, <b>бүгінгі сабақтағы тірі құрал</b>. «Ыбырайтану» баланы білімге құштар, еңбексүйгіш, адал әрі отаншыл тұлға етіп тәрбиелеуге берік негіз қалайды.</p>
+    <div class="thanks rv" style="--i:5">Назарларыңызға рахмет!<span>Р. З. Жумабаева · М. Мақатаев атындағы №74 мектеп-гимназиясы, Астана</span></div>
+  </section>
+
+  <!-- төменгі панель -->
+  <div id="bar">
+    <span class="brand">«Ыбырайтану» · Педагогикалық идеялар фестивалі</span>
+    <div id="segs"></div>
+    <div id="timer" title="Таймер: T — бастау/тоқтату, R — қайта бастау">▶ 0:00 / 7:00</div>
+    <div class="nav"><button id="prev" title="Артқа (←)">‹</button><button id="next" title="Алға (→)">›</button></div>
+    <button class="btn" id="notesBtn" title="Сөз мәтіні (N)">Мәтін</button>
+    <button class="btn" id="fsBtn" title="Толық экран (F)">⛶</button>
+    <button class="btn" id="helpBtn" title="Пернелер (?)">?</button>
+    <span id="num">1/9</span>
+  </div>
+</div>
+
+<!-- спикер мәтіні -->
+<aside id="notes">
+  <div class="h"><b>Сөз мәтіні</b><button id="notesX">×</button></div>
+  <h4 id="nTitle"></h4>
+  <div class="plan" id="nPlan"></div>
+  <div class="txt" id="nTxt"></div>
+  <div class="next" id="nNext"></div>
+</aside>
+
+<div id="help"><div class="box">
+  <h3>Басқару</h3>
+  <div><kbd>→</kbd><kbd>Space</kbd> келесі слайд (кликер де жұмыс істейді)</div>
+  <div><kbd>←</kbd> алдыңғы слайд · <kbd>1</kbd>…<kbd>9</kbd> слайдқа өту</div>
+  <div><kbd>T</kbd> таймер бастау/тоқтату · <kbd>R</kbd> таймерді нөлдеу</div>
+  <div><kbd>N</kbd> сөз мәтіні · <kbd>F</kbd> толық экран · <kbd>Esc</kbd> жабу</div>
+  <div style="margin-top:12px;color:var(--muted);font-size:15px;line-height:1.6">Төмендегі жолақ — 7 минуттың жоспары: әр слайдқа бөлінген уақыт. Уақыт асса, жолақ қызарады.</div>
+</div></div>
+
+<script>
+/* ===================== сөз мәтіні (7:00) ===================== */
+const SCRIPT = [
+`Құрметті әділқазылар, әріптестер! Сіздерге бір сұрақ қойғым келеді. 2-сыныптың «Әдебиеттік оқу» оқулығының бірінші бөлімінде <b>108 тақырып</b> бар. Солардың ішінде қазақтың тұңғыш ағартушы-педагогы Ыбырай Алтынсариннің неше шығармасы бар деп ойлайсыздар? <i>(2 секунд кідіріс)</i> Небәрі <b>біреу</b>. Балалар әдебиетінің атасына — бір-ақ тақырып. Менің педагогикалық идеям осы олқылықтың орнын толтыру үшін туды: «Ыбырай мұрасы — тәрбие бастауы».`,
+`Ыбырай 1841 жылы Қостанай өңірінде туып, атасы Балғожа бидің тәрбиесінде өсті. 1864 жылы 8 қаңтарда Торғайда мектеп ашты — оған 14 қазақ баласы кірді. Ыбырай хатында бұл балалар <b>үш айдың ішінде</b> орысша, татарша жаза білетін болды деп қуана жазады. 1879 жылы «Қазақ хрестоматиясын» жазды, 1887 жылы Ырғызда қыздарға арналған мектеп-интернат ашты. Небәрі 47 жыл ғұмыр — бірақ бүкіл бір халықтың білімге жолын ашты. «Шамнан шырақ жағылар» деген ұстаздың шамын бүгінгі балаға қалай жеткіземіз?`,
+`Сол үшін 3–4 сыныптарға арналған <b>«Ыбырайтану»</b> авторлық курсын әзірледім. Мақсаты — Ыбырайдың өмірі мен мұрасы арқылы баланың бойында рухани-адамгершілік қасиеттер мен ұлттық құндылықтарды қалыптастыру. Төрт міндет қойдым: <b>тарихи-танымдық</b> — ағартушының өмір жолымен таныстыру; <b>әдеби-талдау</b> — өлеңдері мен әңгімелерінен өмірлік сабақ алу; <b>құндылықтық-тәрбиелік</b> — адалдық, еңбекқорлық, мейірімділікті тәрбиелеу; және <b>әдістемелік</b> — курсты әріптестерге дайын жүйе ретінде ұсыну.`,
+`Курс жылына <b>34 сағатқа</b> есептелген, бес бөлімнен тұрады. Өмір жолы — 5 сағат, педагогикалық қызметі — 6 сағат. Ең үлкен бөлім — әдеби шығармашылық, 10 сағат: «Кел, балалар, оқылық!», «Әке мен бала», «Асыл шөп», «Мейірімді бала». Тәрбиелік мәні — 8 сағат, қорытынды шығармашылық — 5 сағат. Ең бастысы — әр шығарма <b>бес құндылықтың</b> біріне байланады: адалдық, еңбекқорлық, білімге құштарлық, мейірімділік және ұлтжандылық. Курс әдебиеттік оқу, тәрбие сағаттары және сыныптан тыс жұмыспен кіріктірілген.`,
+`Курстың өзегі — баланың сөйлеуі. Ыбырайдың таза, қарапайым тілі — сөйлеу мәдениетінің ең жақсы үлгісі. Сондықтан төрт бағытта жұмыс істеймін: <b>мәнерлеп оқу мен сахналау</b>; <b>кейс-стади</b> — әңгімедегі жағдаятты талқылап, өз пікірін дәлелдеу; эссе, өлең, нақыл сөз арқылы <b>шығармашылық жазылым</b>; және деректі фильм, аудио арқылы <b>тыңдалым мен айтылым</b>.`,
+`Енді сіздермен бірге сынап көрейік. Бірінші әдіс — <b>«Құндылықтар себеті»</b>. «Әке мен бала» — қай құндылық? <i>(залдан жауап күтемін, карточканы себетке саламын)</i> Дұрыс, еңбекқорлық. «Асыл шөп» — сабырлылық. <i>(Келесі қойынды)</i> Екінші әдіс — <b>«Бір оқиға — екі шешім»</b>. Ауыл көшіп кетті, екі бала жұртта қалды. Асан жылайды, Үсен ойланады. Сіз кімнің орнында болар едіңіз? Осы сұрақпен бала <b>«Ойлан — жұптас — бөліс»</b> арқылы өз шешімін қорғайды. Сонымен қатар оқушылар <b>кейіпкерге хат</b> жазады, <b>QR-квест</b> станцияларынан өтеді, шығарманы <b>бүгінгі өмірмен</b> байланыстырады.`,
+`Тиімділікті қалай өлшеймін? Ыбырайдың «Бақша ағаштары» әңгімесінде әке баласына: <b>«Сен жас ағашсың, саған да күтім керек»</b> дейді. Мен де нәтижені ағаштың өсуі сияқты төрт көрсеткішпен бақылаймын: <b>білімдік</b> — бала Ыбырайдың өмірі мен шығармаларын біледі; <b>тілдік</b> — ойын жүйелі, дәлелді жеткізеді; <b>тәрбиелік</b> — құндылық нақты іс-әрекетінде көрінеді; <b>шығармашылық</b> — портфолио, сахналық қойылым және ата-аналардың кері байланысы.`,
+`Нәтижесінде курс біздің мектеп-гимназияның оқу үдерісіне енгізілді, бағдарлама мен хрестоматиялық жинақ дайын. Тәжірибем республикалық ғылыми-практикалық конференцияда таныстырылды. Ал ең басты жетістік — <b>оқушыларым</b>: мәнерлеп оқу, эссе және зерттеу жобалары байқауларында жүлделі орындар алды. «Ы. Алтынсарин» төсбелгісі мен үшін — ұлы ұстаз алдындағы жауапкершілік.`,
+`Қорытындылай келе, Ыбырай мұрасы — мұражайдағы жәдігер емес, <b>бүгінгі сабақтағы тірі құрал</b>. «Ыбырайтану» баланы білімге құштар, еңбексүйгіш, адал әрі отаншыл тұлға етіп тәрбиелеуге негіз қалайды. Бұл курсты кез келген бастауыш сынып мұғалімі өз сабағында қолдана алады. Ыбырай атамыз айтқандай: <b>«Кел, балалар, оқылық!»</b> Назарларыңызға рахмет!`
+];
+
+/* ===================== сахна масштабы ===================== */
+const stage = document.getElementById('stage');
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ===================== жұлдыздар ===================== */
+const cv = document.getElementById('stars'), cx = cv.getContext('2d'); let stars = [];
+function initStars(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio;
+  stars = Array.from({length:260}, () => ({x:Math.random(), y:Math.random()*0.85, r:Math.random()*1.4+.3, t:Math.random()*6.28, s:.5+Math.random()*1.5})); }
+addEventListener('resize', initStars); initStars();
+function drawStars(ts){
+  const p = +getComputedStyle(document.documentElement).getPropertyValue('--p') || 0;
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(const st of stars){ const a = (.35 + .65*Math.abs(Math.sin(st.t + ts/1000*st.s))) * (1 - p*.75);
+    cx.fillStyle = `rgba(255,244,220,${a})`; cx.beginPath(); cx.arc(st.x*cv.width, st.y*cv.height, st.r*devicePixelRatio, 0, 6.29); cx.fill(); }
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+/* ===================== слайдтар ===================== */
+const slides = [...document.querySelectorAll('.slide')];
+const N = slides.length, plan = slides.map(s => +s.dataset.sec);
+const TOTAL = plan.reduce((a,b)=>a+b,0); // 420 сек = 7 мин
+let cur = -1;
+const segs = document.getElementById('segs');
+slides.forEach((s,i) => { const e = document.createElement('i'); e.style.flex = plan[i]; e.title = `${i+1}. ${s.dataset.title} · ${fmt(plan[i])}`; e.innerHTML = '<b></b>'; e.onclick = () => go(i); segs.appendChild(e); });
+function fmt(t){ t = Math.max(0, Math.round(t)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
+
+const enter = { s1: hook, s7: () => { const t = document.getElementById('tree'); t.classList.remove('grow'); setTimeout(() => t.classList.add('grow'), 300); } };
+function go(i){
+  i = Math.max(0, Math.min(N-1, i)); if (i === cur) return;
+  if (cur >= 0) slides[cur].classList.remove('on','in');
+  cur = i; const s = slides[cur];
+  s.classList.add('on'); void s.offsetWidth; s.classList.add('in');
+  document.documentElement.style.setProperty('--p', (cur/(N-1)).toFixed(3));
+  document.body.classList.toggle('final', cur === N-1);
+  document.getElementById('num').textContent = `${cur+1}/${N}`;
+  [...segs.children].forEach((e,k) => { e.classList.toggle('done', k < cur); e.classList.toggle('cur', k === cur); });
+  slideStart = elapsed;
+  enter[s.id] && enter[s.id]();
+  renderNotes(); history.replaceState(null, '', '#' + (cur+1));
+}
+document.getElementById('prev').onclick = () => go(cur-1);
+document.getElementById('next').onclick = () => go(cur+1);
+
+/* ===================== таймер ===================== */
+let running = false, elapsed = 0, slideStart = 0, last = 0;
+const tEl = document.getElementById('timer');
+function tick(ts){
+  if (running){ elapsed += (ts - last)/1000; }
+  last = ts;
+  const inSlide = elapsed - slideStart, segEl = segs.children[cur];
+  if (segEl){ segEl.querySelector('b').style.width = Math.min(100, inSlide/plan[cur]*100) + '%'; segEl.classList.toggle('over', inSlide > plan[cur]); }
+  tEl.textContent = `${running ? '❚❚' : '▶'} ${fmt(elapsed)} / 7:00`;
+  tEl.classList.toggle('run', running); tEl.classList.toggle('late', elapsed > TOTAL);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(t => { last = t; tick(t); });
+function toggleTimer(){ running = !running; }
+function resetTimer(){ elapsed = 0; slideStart = 0; segs.querySelectorAll('b').forEach(b => b.style.width = 0); segs.querySelectorAll('i').forEach(e => e.classList.remove('over')); }
+tEl.onclick = toggleTimer;
+
+/* ===================== спикер мәтіні ===================== */
+const notes = document.getElementById('notes');
+function renderNotes(){
+  const before = plan.slice(0,cur).reduce((a,b)=>a+b,0);
+  document.getElementById('nTitle').textContent = `${cur+1}. ${slides[cur].dataset.title}`;
+  document.getElementById('nPlan').textContent = `≈ ${fmt(plan[cur])} · жоспар бойынша ${fmt(before)} – ${fmt(before+plan[cur])}`;
+  document.getElementById('nTxt').innerHTML = SCRIPT[cur];
+  document.getElementById('nNext').textContent = cur < N-1 ? `Келесі: ${slides[cur+1].dataset.title}` : 'Соңғы слайд';
+}
+const toggleNotes = () => notes.classList.toggle('on');
+document.getElementById('notesBtn').onclick = toggleNotes;
+document.getElementById('notesX').onclick = toggleNotes;
+const help = document.getElementById('help');
+document.getElementById('helpBtn').onclick = () => help.classList.toggle('on');
+help.onclick = () => help.classList.remove('on');
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+document.getElementById('fsBtn').onclick = fullscreen;
+
+addEventListener('keydown', e => {
+  const tg = e.target; if (tg.isContentEditable || /INPUT|TEXTAREA/.test(tg.tagName)) { if (e.key === 'Escape') tg.blur(); return; }
+  const k = e.key;
+  if (['ArrowRight','PageDown',' ','Enter'].includes(k)) { e.preventDefault(); go(cur+1); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(k)) { e.preventDefault(); go(cur-1); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(N-1);
+  else if (/^[1-9]$/.test(k)) go(+k-1);
+  else if (k === 't' || k === 'T' || k === 'е' || k === 'Е') toggleTimer();
+  else if (k === 'r' || k === 'R' || k === 'к' || k === 'К') resetTimer();
+  else if (k === 'n' || k === 'N' || k === 'т' || k === 'Т') toggleNotes();
+  else if (k === 'f' || k === 'F' || k === 'а' || k === 'А') fullscreen();
+  else if (k === '?' ) help.classList.toggle('on');
+  else if (k === 'Escape') { help.classList.remove('on'); notes.classList.remove('on'); }
+});
+
+/* ===================== 1. 108 : 1 ===================== */
+const g = document.getElementById('g108');
+for (let i = 0; i < 108; i++) g.appendChild(document.createElement('i'));
+let hookTimers = [];
+function hook(){
+  hookTimers.forEach(clearTimeout); hookTimers = [];
+  const tiles = [...g.children], c108 = document.getElementById('c108'), c1 = document.getElementById('c1'), q = document.getElementById('q1');
+  g.classList.remove('dim'); tiles.forEach(t => t.classList.remove('v','one')); c108.textContent = '0'; c1.textContent = '?'; q.classList.remove('v');
+  tiles.forEach((t,i) => hookTimers.push(setTimeout(() => { t.classList.add('v'); c108.textContent = i+1; }, 700 + i*16)));
+  hookTimers.push(setTimeout(() => { g.classList.add('dim'); tiles[62].classList.add('one'); c1.textContent = '1'; }, 700 + 108*16 + 900));
+  hookTimers.push(setTimeout(() => q.classList.add('v'), 700 + 108*16 + 1900));
+}
+
+/* ===================== 4. 34 сағат ===================== */
+const PARTS = [[5,'var(--gold)'],[6,'var(--sky)'],[10,'var(--red)'],[8,'var(--green)'],[5,'var(--violet)']];
+const hours = document.getElementById('hours'); let h = 0;
+PARTS.forEach(([n,c],p) => { for (let k=0;k<n;k++){ const e = document.createElement('i'); e.style.setProperty('--c', c); e.dataset.p = p; e.dataset.n = ++h; hours.appendChild(e); } });
+document.querySelectorAll('.part').forEach(card => {
+  const on = () => { hours.classList.add('focus'); hours.querySelectorAll('i').forEach(e => e.classList.toggle('f', e.dataset.p === card.dataset.p)); document.querySelectorAll('.part').forEach(c => c.classList.toggle('f', c === card)); };
+  const off = () => { hours.classList.remove('focus'); document.querySelectorAll('.part').forEach(c => c.classList.remove('f')); };
+  card.addEventListener('mouseenter', on); card.addEventListener('mouseleave', off); card.addEventListener('click', on);
+});
+
+/* ===================== 6. әдістер ===================== */
+document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('#s6 .pane').forEach(p => p.classList.toggle('on', p.id === t.dataset.t));
+});
+
+// — Құндылықтар себеті —
+const PAIRS = [['«Әке мен бала»','Еңбекқорлық'],['«Асыл шөп»','Сабырлылық'],['«Мейірімді бала»','Мейірімділік'],['«Бай баласы мен жарлы баласы»','Тапқырлық'],['«Кел, балалар, оқылық!»','Білімге құштарлық']];
+const worksEl = document.getElementById('works'), basketsEl = document.getElementById('baskets'), scoreEl = document.getElementById('score');
+let selected = null;
+function buildBaskets(){
+  worksEl.innerHTML = ''; basketsEl.innerHTML = ''; scoreEl.innerHTML = ''; selected = null;
+  [3,0,4,1,2].forEach(i => { const w = document.createElement('div'); w.className = 'work'; w.textContent = PAIRS[i][0]; w.dataset.k = i; worksEl.appendChild(w); dragable(w); });
+  PAIRS.forEach(([,v],i) => { const b = document.createElement('div'); b.className = 'basket'; b.dataset.k = i;
+    b.innerHTML = `<svg width="46" height="30" viewBox="0 0 46 30"><path d="M3 8h40l-5 20H8z" fill="none" stroke="#e9b44c" stroke-width="2"/><path d="M12 8 Q23 -6 34 8" fill="none" stroke="#e9b44c" stroke-width="2"/><path d="M9 15h28M10 21h26" stroke="#e9b44c" stroke-width="1.3" opacity=".6"/></svg><div class="bn">${v}</div>`;
+    b.onclick = () => { if (selected) drop(selected, b); };
+    basketsEl.appendChild(b); });
+}
+function drop(w, b){
+  if (b.classList.contains('ok')) return;
+  if (w.dataset.k === b.dataset.k){ b.appendChild(w); w.classList.remove('sel'); b.classList.add('ok'); w.style.cursor = 'default'; w.onpointerdown = null; selected = null;
+    const done = basketsEl.querySelectorAll('.ok').length;
+    scoreEl.innerHTML = done === 5 ? 'Керемет! Оқушы шығарманың мазмұнын ғана емес, тәрбиелік мәнін түсінеді. <button class="reset" id="rs">қайта бастау</button>' : `${done} / 5 дұрыс`;
+    const rs = document.getElementById('rs'); if (rs) rs.onclick = buildBaskets;
+  } else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); }
+}
+function dragable(w){
+  w.onpointerdown = e => {
+    e.preventDefault(); const r = w.getBoundingClientRect(); const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    let ghost = null, moved = false, over = null;
+    const mv = ev => {
+      if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6) return;
+      if (!ghost){ moved = true; ghost = w.cloneNode(true); ghost.classList.add('ghost'); const s = r.width / w.offsetWidth; ghost.style.width = w.offsetWidth + 'px'; ghost.style.transformOrigin = '0 0'; ghost.style.transform = `scale(${s}) rotate(-3deg)`; document.body.appendChild(ghost); w.style.opacity = .3; }
+      ghost.style.left = (ev.clientX - ox) + 'px'; ghost.style.top = (ev.clientY - oy) + 'px';
+      const el = document.elementFromPoint(ev.clientX, ev.clientY); const b = el && el.closest('.basket');
+      if (over && over !== b) over.classList.remove('over'); over = b; if (b) b.classList.add('over');
+    };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (ghost){ ghost.remove(); w.style.opacity = ''; if (over){ over.classList.remove('over'); drop(w, over); } }
+      else { // басу: таңдау
+        document.querySelectorAll('.work.sel').forEach(x => x.classList.remove('sel'));
+        if (selected === w) selected = null; else { selected = w; w.classList.add('sel'); } }
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  };
+}
+buildBaskets();
+
+// — Екі шешім —
+document.querySelectorAll('.choice').forEach(c => c.onclick = () => c.classList.toggle('open'));
+let tpsT = null;
+document.getElementById('tpsBtn').onclick = () => {
+  const st = [...document.querySelectorAll('#tps .st')], btn = document.getElementById('tpsBtn'); clearInterval(tpsT);
+  let step = 0, left = 20; st.forEach(s => s.classList.remove('on')); st[0].classList.add('on'); btn.textContent = '0:20';
+  tpsT = setInterval(() => { left--; if (left <= 0){ step++; left = 20; st.forEach(s => s.classList.remove('on'));
+      if (step > 2){ clearInterval(tpsT); btn.textContent = '▶ қайта'; return; } st[step].classList.add('on'); }
+    btn.textContent = '0:' + String(left).padStart(2,'0'); }, 1000);
+};
+
+// — Кейіпкерге хат —
+const paper = document.getElementById('paper');
+function setHero(h){ paper.innerHTML = `<div class="to">${h}…</div>
+  <div class="ln"><span class="st">Сенің орныңда болсам, </span><span class="ed" contenteditable="true"></span></div>
+  <div class="ln"><span class="st">Мен сенен үйренгенім — </span><span class="ed" contenteditable="true"></span></div>
+  <div class="ln"><span class="st">Бұдан былай мен </span><span class="ed" contenteditable="true"></span></div>
+  <div class="ln" style="text-align:right;margin-top:44px"><span class="st">Сенің досың, ___ сынып оқушысы</span></div>`; }
+document.querySelectorAll('#heroes button').forEach(b => b.onclick = () => { document.querySelectorAll('#heroes button').forEach(x => x.classList.toggle('on', x === b)); setHero(b.dataset.h); });
+setHero('«Әке мен бала» әңгімесіндегі балаға');
+
+// — QR-квест —
+const QR = '<svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#2a1d08" d="M0 0h7v7H0zM2 2v3h3V2zM22 0h7v7h-7zM24 2v3h3V2zM0 22h7v7H0zM2 24v3h3v-3zM9 0h2v2H9zM13 1h3v2h-3zM9 4h4v2H9zM15 5h2v3h-2zM18 1h2v4h-2zM9 9h3v2H9zM14 9h4v2h-4zM20 9h2v3h-2zM24 9h5v2h-5zM0 9h2v4H0zM4 10h3v2H4zM2 14h4v2H2zM8 13h3v3H8zM13 13h2v4h-2zM17 13h4v2h-4zM23 13h2v2h-2zM26 14h3v4h-3zM9 18h3v2H9zM15 19h4v2h-4zM21 17h3v3h-3zM9 22h2v4H9zM13 23h4v2h-4zM19 22h2v2h-2zM22 22h4v3h-4zM27 21h2v2h-2zM12 27h5v2h-5zM19 26h3v3h-3zM24 27h5v2h-5z"/></svg>';
+const ST = [
+  ['Ыбырайдың өмірі','Ыбырай қай жылы, қай қалада алғашқы мектебін ашты? Оған неше бала кірді?','1864 жыл, Торғай · 14 қазақ баласы','var(--gold)'],
+  ['Шығармасын тап','Үзінді қай шығармадан? «Оның аты — сабыр»','«Асыл шөп» әңгімесі','var(--sky)'],
+  ['Құндылықты анықта','Әкесі үшін өз қолын ұсынған қыз туралы әңгіме. Қандай құндылық?','«Мейірімді бала» — мейірімділік, ата-анаға құрмет','var(--red)'],
+  ['Мақалды жалғастыр','«Білекті бірді жығар, …»','«…білімді мыңды жығар»','var(--green)'],
+  ['Бүгінгі өмірмен байланыстыр','«Әке мен бала» әңгімесінің сабағын бүгін қай жерде қолданар едің?','Ұсақ нәрсені де бағалау, ысырап етпеу, еңбекті құрметтеу','var(--violet)']
+];
+const quest = document.getElementById('quest');
+ST.forEach(([t,q,a,c],i) => { const d = document.createElement('div'); d.className = 'station'; d.style.setProperty('--c', c);
+  d.innerHTML = `<div class="f"><div class="num">${i+1}-СТАНЦИЯ</div><div class="qr">${QR}</div><h4>${t}</h4><div class="tap">басып, тапсырманы аш</div></div>
+  <div class="b"><div class="num">${i+1}-СТАНЦИЯ · ${t.toUpperCase()}</div><p>${q}</p><button class="show">Жауабын көрсету</button><div class="ans">${a}</div></div>`;
+  d.onclick = e => { if (e.target.classList.contains('show')){ e.stopPropagation(); e.target.style.display = 'none'; d.querySelector('.ans').classList.add('v'); return; } d.classList.toggle('flip'); };
+  quest.appendChild(d); });
+
+// — Бүгінгі өмір —
+const TD = [['«Әке мен бала»','Еңбекті бағалау','Ескі тағадан басталған сабақ: ұсақ нәрсені елемеген адам кейін көп иіледі.'],
+  ['«Мейірімді бала»','Қамқорлық жасау','Әжеге, сыныптасқа, кішкентай інішекке көмек — мейірімнің бүгінгі түрі.'],
+  ['«Асыл шөп»','Қиындыққа сабырмен қарау','Ауыр сабақ, қиын есеп — «сабыр» шөбі бүгін де жүкті жеңілдетеді.'],
+  ['«Кел, балалар, оқылық!»','Білімге ұмтылу','«Шамнан шырақ жағылар» — кітап, ізденіс, жаңа дағды.']];
+const today = document.getElementById('today');
+TD.forEach(([w,v,p]) => { const d = document.createElement('div'); d.className = 'tcard';
+  d.innerHTML = `<div class="f"><h4>${w}</h4><span>аудару үшін басыңыз</span></div><div class="b"><h4>${v}</h4><p>${p}</p><p style="font-weight:700">Сенің өміріңнен мысал?</p></div>`;
+  d.onclick = () => d.classList.toggle('flip'); today.appendChild(d); });
+
+/* ===================== іске қосу ===================== */
+const start = parseInt(location.hash.slice(1)) - 1;
+go(isNaN(start) ? 0 : start);
+</script>
+</body>
+</html>
