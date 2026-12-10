@@ -20,19 +20,46 @@
   --p:0; /* презентация прогресі 0..1 */
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#070a1a;color:var(--ink);font-family:"Mont",Arial,sans-serif}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:"Mont",Arial,sans-serif}
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
-/* ---------- аспан фоны ---------- */
-#sky{position:fixed;inset:0;z-index:0;
+/* ---------- сахна: тұйық 16:9 слайд (1600×900), экранға сыйғызылады ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;z-index:2;overflow:hidden;
+  background:#0b1030;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 20px 90px rgba(0,0,0,.7);transition:left .4s}
+/* аспан фоны — слайдтың ішінде */
+#sky{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,#060918 0%,#0d1433 55%,#1a1f45 100%)}
 #sky canvas{position:absolute;inset:0;width:100%;height:100%}
-#dawn{position:fixed;left:-20%;right:-20%;bottom:-30%;height:80%;z-index:0;pointer-events:none;
+#dawn{position:absolute;left:-10%;right:-10%;bottom:-30%;height:80%;z-index:0;pointer-events:none;
   background:radial-gradient(ellipse at 50% 100%,rgba(255,170,90,.75) 0%,rgba(233,120,70,.35) 35%,rgba(120,60,90,0) 70%);
   opacity:calc(var(--p) * var(--p));transition:opacity 1.2s}
 
-/* ---------- сахна 1600×900 ---------- */
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;z-index:2}
+/* бастау терезесі */
+#intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(3,4,12,.72);backdrop-filter:blur(6px);transition:opacity .5s}
+#intro.off{opacity:0;pointer-events:none}
+#intro .ibox{text-align:center;padding:20px}
+#intro h1{font-size:clamp(34px,5vw,68px);margin:16px 0 30px}
+#intro .go{display:inline-flex;align-items:center;gap:12px;padding:18px 34px;border-radius:60px;background:var(--gold);color:#1b1407;font:800 clamp(16px,1.6vw,21px) "Mont";box-shadow:0 10px 40px rgba(233,180,76,.35);transition:transform .2s}
+#intro .go:hover{transform:scale(1.04)}
+#intro .win{display:block;margin:18px auto 0;font:600 15px "Mont";color:var(--muted);text-decoration:underline}
+#intro p{margin-top:26px;font:500 14px "Mont";color:var(--dim);letter-spacing:.04em}
+#rotate{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;background:#05060f;padding:30px;font:600 20px/1.5 "Mont"}
+#rotate b{display:block;font-size:54px;margin-bottom:10px}
+@media (orientation:portrait) and (max-width:820px){#rotate{display:grid}}
+
+/* басып шығаруға арналған сөз мәтіні */
+#print{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#000;font:14pt/1.5 "Times New Roman",serif}
+  #print h1{font:700 16pt "Times New Roman",serif;text-align:center;margin-bottom:4pt}
+  #print .meta{text-align:center;font-size:12pt;margin-bottom:14pt}
+  #print h2{font:700 14pt "Times New Roman",serif;margin:12pt 0 4pt;border-bottom:1px solid #999}
+  #print p{text-align:justify}
+  #print i{color:#555}
+  @page{size:A4;margin:20mm 15mm 20mm 25mm}
+}
 .slide{position:absolute;inset:0;padding:70px 110px 90px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .slide.on{opacity:1;visibility:visible}
 .rv{opacity:0;transform:translateY(26px)}
@@ -309,8 +336,11 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
 #notes h4{font:700 22px "Play"}
 #notes .plan{font:600 14px "Mont";color:var(--sky)}
 #notes .txt{flex:1;overflow:auto;font:500 18.5px/1.65 "Mont";color:#efe6d0;padding-right:6px}
-#notes .txt i{color:var(--gold2)}
+#notes .txt i{color:var(--sky);font-size:15.5px;font-style:italic}
+#notes .txt b{color:var(--gold2)}
 #notes .next{font-size:14px;color:var(--dim);border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+#notes .pbtn{padding:11px;border-radius:12px;border:1px solid var(--line);font:600 14px "Mont";color:var(--gold2)}
+#notes .pbtn:hover{background:rgba(233,180,76,.12)}
 #help{position:fixed;inset:0;z-index:30;background:rgba(4,6,16,.8);display:none;place-items:center}
 #help.on{display:grid}
 #help .box{background:#0f1430;border:1px solid var(--line);border-radius:22px;padding:34px 40px;max-width:560px;font-size:17px;line-height:1.9}
@@ -319,10 +349,9 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
 </style>
 </head>
 <body>
-<div id="sky"><canvas id="stars"></canvas></div>
-<div id="dawn"></div>
-
 <div id="stage">
+  <div id="sky"><canvas id="stars"></canvas></div>
+  <div id="dawn"></div>
   <!-- ою-өрнек (қошқар мүйіз) -->
   <svg class="orn top" preserveAspectRatio="none" viewBox="0 0 1600 34"><defs>
     <pattern id="horn" width="80" height="34" patternUnits="userSpaceOnUse">
@@ -348,7 +377,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </div>
 
   <!-- 1 ======================================================= -->
-  <section class="slide" id="s1" data-sec="40" data-title="Кіріспе: 108 және 1">
+  <section class="slide" id="s1" data-sec="45" data-title="Кіріспе: 108 және 1">
     <div class="wrap">
       <div>
         <span class="chip rv" style="--i:0"><b>Педагогикалық идеялар фестивалі</b> · TEDx форматы · 7 минут</span>
@@ -405,7 +434,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </section>
 
   <!-- 4 ======================================================= -->
-  <section class="slide" id="s4" data-sec="50" data-title="Мазмұны: 34 сағат">
+  <section class="slide" id="s4" data-sec="45" data-title="Мазмұны: 34 сағат">
     <div class="kicker rv" style="--i:0">2 · Мазмұны</div>
     <h2 class="rv" style="--i:1"><em>34 сағат</em> · 5 бөлім · 5 құндылық</h2>
     <div class="hours rv" style="--i:2" id="hours"></div>
@@ -420,7 +449,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </section>
 
   <!-- 5 ======================================================= -->
-  <section class="slide" id="s5" data-sec="40" data-title="Сөйлеуді ұйымдастыру">
+  <section class="slide" id="s5" data-sec="35" data-title="Сөйлеуді ұйымдастыру">
     <div class="kicker rv" style="--i:0">3 · Сөйлеуді дұрыс ұйымдастыру</div>
     <h2 class="rv" style="--i:1">Ыбырай тілі — <em>баланың сөйлеу мектебі</em></h2>
     <div class="speech">
@@ -433,7 +462,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </section>
 
   <!-- 6 ======================================================= -->
-  <section class="slide" id="s6" data-sec="90" data-title="Әдістер: бірге сынап көрейік">
+  <section class="slide" id="s6" data-sec="85" data-title="Әдістер: бірге сынап көрейік">
     <div class="kicker rv" style="--i:0">Тиімді әдіс-тәсілдер · аудиториямен бірге</div>
     <h2 class="rv" style="--i:1;margin-bottom:18px">Қазір <em>бірге сынап көрейік!</em></h2>
     <div class="tabs rv" style="--i:2" id="tabs">
@@ -525,7 +554,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </section>
 
   <!-- 8 ======================================================= -->
-  <section class="slide" id="s8" data-sec="30" data-title="Жеке жетістіктер">
+  <section class="slide" id="s8" data-sec="35" data-title="Жеке жетістіктер">
     <div class="kicker rv" style="--i:0">5 · Жеке жетістіктер</div>
     <h2 class="rv" style="--i:1">Идея <em>іске асты</em></h2>
     <div class="ach">
@@ -544,7 +573,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   </section>
 
   <!-- 9 ======================================================= -->
-  <section class="slide" id="s9" data-sec="35" data-title="Қорытынды">
+  <section class="slide" id="s9" data-sec="40" data-title="Қорытынды">
     <div class="poem rv" style="--i:1">«Кел, балалар, оқылық!<br>Оқығанды көңілге ықыласпен тоқылық!»<small>Ы. АЛТЫНСАРИН</small></div>
     <p class="sum rv" style="--i:3">Ыбырай мұрасы — мұражайдағы жәдігер емес, <b>бүгінгі сабақтағы тірі құрал</b>. «Ыбырайтану» баланы білімге құштар, еңбексүйгіш, адал әрі отаншыл тұлға етіп тәрбиелеуге берік негіз қалайды.</p>
     <div class="thanks rv" style="--i:5">Назарларыңызға рахмет!<span>Р. З. Жумабаева · М. Мақатаев атындағы №74 мектеп-гимназиясы, Астана</span></div>
@@ -570,46 +599,64 @@ h2 em,h1 em{font-style:italic;color:var(--gold2);font-weight:600}
   <div class="plan" id="nPlan"></div>
   <div class="txt" id="nTxt"></div>
   <div class="next" id="nNext"></div>
+  <button class="pbtn" id="printBtn">Толық сөзді басып шығару (P)</button>
 </aside>
+
+<div id="intro"><div class="ibox">
+  <div class="kicker">Педагогикалық идеялар фестивалі · 16:9 · 7 минут</div>
+  <h1>Ыбырай мұрасы — <em>тәрбие бастауы</em></h1>
+  <button class="go" id="goFs">⛶ Толық экранда бастау</button>
+  <button class="win" id="goWin">терезеде қарау</button>
+  <p>→ / Space — келесі слайд · T — таймер · N — сөз мәтіні · F — толық экран</p>
+</div></div>
+<div id="rotate"><div><b>⟲</b>Слайдтар 16:9 форматта.<br>Телефонды көлденең бұрыңыз.</div></div>
+<div id="print"></div>
 
 <div id="help"><div class="box">
   <h3>Басқару</h3>
   <div><kbd>→</kbd><kbd>Space</kbd> келесі слайд (кликер де жұмыс істейді)</div>
   <div><kbd>←</kbd> алдыңғы слайд · <kbd>1</kbd>…<kbd>9</kbd> слайдқа өту</div>
   <div><kbd>T</kbd> таймер бастау/тоқтату · <kbd>R</kbd> таймерді нөлдеу</div>
-  <div><kbd>N</kbd> сөз мәтіні · <kbd>F</kbd> толық экран · <kbd>Esc</kbd> жабу</div>
+  <div><kbd>N</kbd> сөз мәтіні · <kbd>P</kbd> сөзді басып шығару</div>
+  <div><kbd>F</kbd> толық экран · <kbd>Esc</kbd> жабу</div>
   <div style="margin-top:12px;color:var(--muted);font-size:15px;line-height:1.6">Төмендегі жолақ — 7 минуттың жоспары: әр слайдқа бөлінген уақыт. Уақыт асса, жолақ қызарады.</div>
 </div></div>
 
 <script>
 /* ===================== сөз мәтіні (7:00) ===================== */
 const SCRIPT = [
-`Құрметті әділқазылар, әріптестер! Сіздерге бір сұрақ қойғым келеді. 2-сыныптың «Әдебиеттік оқу» оқулығының бірінші бөлімінде <b>108 тақырып</b> бар. Солардың ішінде қазақтың тұңғыш ағартушы-педагогы Ыбырай Алтынсариннің неше шығармасы бар деп ойлайсыздар? <i>(2 секунд кідіріс)</i> Небәрі <b>біреу</b>. Балалар әдебиетінің атасына — бір-ақ тақырып. Менің педагогикалық идеям осы олқылықтың орнын толтыру үшін туды: «Ыбырай мұрасы — тәрбие бастауы».`,
-`Ыбырай 1841 жылы Қостанай өңірінде туып, атасы Балғожа бидің тәрбиесінде өсті. 1864 жылы 8 қаңтарда Торғайда мектеп ашты — оған 14 қазақ баласы кірді. Ыбырай хатында бұл балалар <b>үш айдың ішінде</b> орысша, татарша жаза білетін болды деп қуана жазады. 1879 жылы «Қазақ хрестоматиясын» жазды, 1887 жылы Ырғызда қыздарға арналған мектеп-интернат ашты. Небәрі 47 жыл ғұмыр — бірақ бүкіл бір халықтың білімге жолын ашты. «Шамнан шырақ жағылар» деген ұстаздың шамын бүгінгі балаға қалай жеткіземіз?`,
-`Сол үшін 3–4 сыныптарға арналған <b>«Ыбырайтану»</b> авторлық курсын әзірледім. Мақсаты — Ыбырайдың өмірі мен мұрасы арқылы баланың бойында рухани-адамгершілік қасиеттер мен ұлттық құндылықтарды қалыптастыру. Төрт міндет қойдым: <b>тарихи-танымдық</b> — ағартушының өмір жолымен таныстыру; <b>әдеби-талдау</b> — өлеңдері мен әңгімелерінен өмірлік сабақ алу; <b>құндылықтық-тәрбиелік</b> — адалдық, еңбекқорлық, мейірімділікті тәрбиелеу; және <b>әдістемелік</b> — курсты әріптестерге дайын жүйе ретінде ұсыну.`,
-`Курс жылына <b>34 сағатқа</b> есептелген, бес бөлімнен тұрады. Өмір жолы — 5 сағат, педагогикалық қызметі — 6 сағат. Ең үлкен бөлім — әдеби шығармашылық, 10 сағат: «Кел, балалар, оқылық!», «Әке мен бала», «Асыл шөп», «Мейірімді бала». Тәрбиелік мәні — 8 сағат, қорытынды шығармашылық — 5 сағат. Ең бастысы — әр шығарма <b>бес құндылықтың</b> біріне байланады: адалдық, еңбекқорлық, білімге құштарлық, мейірімділік және ұлтжандылық. Курс әдебиеттік оқу, тәрбие сағаттары және сыныптан тыс жұмыспен кіріктірілген.`,
-`Курстың өзегі — баланың сөйлеуі. Ыбырайдың таза, қарапайым тілі — сөйлеу мәдениетінің ең жақсы үлгісі. Сондықтан төрт бағытта жұмыс істеймін: <b>мәнерлеп оқу мен сахналау</b>; <b>кейс-стади</b> — әңгімедегі жағдаятты талқылап, өз пікірін дәлелдеу; эссе, өлең, нақыл сөз арқылы <b>шығармашылық жазылым</b>; және деректі фильм, аудио арқылы <b>тыңдалым мен айтылым</b>.`,
-`Енді сіздермен бірге сынап көрейік. Бірінші әдіс — <b>«Құндылықтар себеті»</b>. «Әке мен бала» — қай құндылық? <i>(залдан жауап күтемін, карточканы себетке саламын)</i> Дұрыс, еңбекқорлық. «Асыл шөп» — сабырлылық. <i>(Келесі қойынды)</i> Екінші әдіс — <b>«Бір оқиға — екі шешім»</b>. Ауыл көшіп кетті, екі бала жұртта қалды. Асан жылайды, Үсен ойланады. Сіз кімнің орнында болар едіңіз? Осы сұрақпен бала <b>«Ойлан — жұптас — бөліс»</b> арқылы өз шешімін қорғайды. Сонымен қатар оқушылар <b>кейіпкерге хат</b> жазады, <b>QR-квест</b> станцияларынан өтеді, шығарманы <b>бүгінгі өмірмен</b> байланыстырады.`,
-`Тиімділікті қалай өлшеймін? Ыбырайдың «Бақша ағаштары» әңгімесінде әке баласына: <b>«Сен жас ағашсың, саған да күтім керек»</b> дейді. Мен де нәтижені ағаштың өсуі сияқты төрт көрсеткішпен бақылаймын: <b>білімдік</b> — бала Ыбырайдың өмірі мен шығармаларын біледі; <b>тілдік</b> — ойын жүйелі, дәлелді жеткізеді; <b>тәрбиелік</b> — құндылық нақты іс-әрекетінде көрінеді; <b>шығармашылық</b> — портфолио, сахналық қойылым және ата-аналардың кері байланысы.`,
-`Нәтижесінде курс біздің мектеп-гимназияның оқу үдерісіне енгізілді, бағдарлама мен хрестоматиялық жинақ дайын. Тәжірибем республикалық ғылыми-практикалық конференцияда таныстырылды. Ал ең басты жетістік — <b>оқушыларым</b>: мәнерлеп оқу, эссе және зерттеу жобалары байқауларында жүлделі орындар алды. «Ы. Алтынсарин» төсбелгісі мен үшін — ұлы ұстаз алдындағы жауапкершілік.`,
-`Қорытындылай келе, Ыбырай мұрасы — мұражайдағы жәдігер емес, <b>бүгінгі сабақтағы тірі құрал</b>. «Ыбырайтану» баланы білімге құштар, еңбексүйгіш, адал әрі отаншыл тұлға етіп тәрбиелеуге негіз қалайды. Бұл курсты кез келген бастауыш сынып мұғалімі өз сабағында қолдана алады. Ыбырай атамыз айтқандай: <b>«Кел, балалар, оқылық!»</b> Назарларыңызға рахмет!`
+`Құрметті қазылар алқасы, қадірлі әріптестер! Сөзімді бір сұрақпен бастағым келеді. 2-сыныптың «Әдебиеттік оқу» оқулығының бірінші бөлімінде <b>108 тақырып</b> бар. Солардың ішінде қазақтың тұңғыш ағартушы-педагогы, балалар әдебиетінің атасы Ыбырай Алтынсариннің неше шығармасы бар деп ойлайсыздар? <i>[Кідіріс 2–3 секунд, залға қараңыз.]</i> Небәрі <b>біреу</b>. 108 тақырыптың біреуі ғана. Менің педагогикалық идеям дәл осы олқылықтан туды. Оның атауы — <b>«Ыбырай мұрасы — тәрбие бастауы»</b>.`,
+`Ыбырай Алтынсарин 1841 жылы Қостанай өңірінде дүниеге келіп, атасы Балғожа бидің тәрбиесінде өсті. 1864 жылдың 8 қаңтарында Торғайда мектеп ашты, оған <b>14 қазақ баласы</b> кірді. Ыбырай Ильминскийге жазған хатында бұл балалар небәрі <b>үш айдың ішінде</b> орысша, татарша жаза білетін болды деп қуанады. 1879 жылы «Қазақ хрестоматиясын» жазды, ал 1887 жылы Ырғызда <b>қыздарға арналған</b> мектеп-интернат ашты. Қырық сегіз жылға жетпеген қысқа ғұмыр — бірақ бүкіл бір халықтың білімге жолын ашты. Ол: «Оқысаңдар, балалар, шамнан шырақ жағылар», — деп жазды. <i>[Шамды көрсетіңіз.]</i> Сол шамның жарығын бүгінгі балаға қалай жеткіземіз?`,
+`Жауап ретінде 3–4 сыныптарға арналған <b>«Ыбырайтану»</b> авторлық курсын әзірледім. Курстың мақсаты — Ыбырайдың өмірі мен мұрасы арқылы баланың бойында рухани-адамгершілік қасиеттер мен ұлттық құндылықтарды қалыптастыру. Міндеттері төртеу. Бірінші — <b>тарихи-танымдық</b>: ағартушының өмір жолымен таныстыру. Екінші — <b>әдеби-талдау</b>: өлеңдері мен әңгімелерінен өмірлік сабақ алу. Үшінші — <b>құндылықтық-тәрбиелік</b>: адалдыққа, еңбекқорлыққа, мейірімділікке баулу. Төртінші — <b>әдістемелік</b>: курсты әріптестерге дайын жүйе ретінде ұсыну.`,
+`Курс жылына <b>34 сағатқа</b> есептелген және бес бөлімнен тұрады. <i>[Бөлімдердің үстіне тінтуірді апарыңыз — сағаттар жанады.]</i> Өмір жолы — 5 сағат. Педагогикалық қызметі — 6 сағат. Ең үлкен бөлім — әдеби шығармашылық, 10 сағат: «Кел, балалар, оқылық!», «Әке мен бала», «Асыл шөп», «Мейірімді бала». Тәрбиелік мәні — 8 сағат, соңғы 5 сағат — шығармашылық жұмыстар. Басты ерекшелігі: әр шығарма <b>бес құндылықтың</b> біріне байланады — адалдық, еңбекқорлық, білімге құштарлық, мейірімділік және ұлтжандылық. Курс тәрбие сағаттарымен, сыныптан тыс жұмыспен кіріктірілген.`,
+`Курстың өзегі — баланың сөйлеуі. Ыбырайдың таза, қарапайым әрі ғибратты тілі — сөйлеу мәдениетінің ең жақсы үлгісі. Сондықтан төрт бағытта жұмыс істеймін. <b>Әдеби-көркемдік</b>: мәнерлеп оқу, рөлдік ойын, сахналау. <b>Кейс-стади</b>: әңгімедегі жағдаятты талқылап, өз пікірін дәлелдеу. <b>Шығармашылық жазылым</b>: эссе, өлең, нақыл сөз. Және <b>АКТ</b>: деректі фильм мен аудио арқылы тыңдалым мен айтылым.`,
+`Ал енді сөзден іске көшейік — сіздермен бірге бір-екі әдісті сынап көрейін. Бірінші әдіс — <b>«Құндылықтар себеті»</b>. «Әке мен бала» әңгімесі — қай құндылық туралы? <i>[Залдан жауап күтіңіз. Карточканы «Еңбекқорлық» себетіне сүйреңіз.]</i> Дұрыс, еңбекқорлық. Ал «Асыл шөп»? <i>[Жауап, карточканы «Сабырлылыққа» салыңыз.]</i> Иә, сабырлылық. Осылай бала шығарманың мазмұнын ғана емес, тәрбиелік мәнін түсінеді. <i>[«Бір оқиға — екі шешім» қойындысын ашыңыз.]</i> Екінші әдіс — <b>«Бір оқиға — екі шешім»</b>. Ел көшіп кетті, екі бала жұртта қалды. Асан жылай бастады. Үсен «Жылағанмен ешнәрсе өнбес» деп, көштің ізін іздеді. Сіз кімнің орнында болар едіңіз? <i>[Үсеннің шешімін ашыңыз.]</i> Бұл сұраққа оқушылар <b>«Ойлан — жұптас — бөліс»</b> арқылы жауап беріп, өз шешімін дәлелдейді. Сонымен қатар балалар <b>кейіпкерге хат</b> жазады, сыныптағы <b>QR-квест</b> станцияларынан өтеді және әр шығарманы <b>бүгінгі өмірмен</b> байланыстырады.`,
+`Нәтижені қалай өлшеймін? Ыбырайдың «Бақша ағаштары» әңгімесінде әке баласына: <b>«Сен жас ағашсың, саған да күтім керек»</b>, — дейді. Мен де нәтижені ағаштың өсуі сияқты төрт көрсеткішпен бақылаймын. <b>Білімдік</b>: бала Ыбырайдың өмірі мен шығармаларын біледі. <b>Тілдік</b>: ойын жүйелі, дәлелді жеткізеді. <b>Тәрбиелік</b>: құндылық баланың нақты іс-әрекетінен көрінеді. <b>Шығармашылық</b>: портфолио, сахналық қойылым және ата-аналардың кері байланысы.`,
+`Курс біздің мектеп-гимназияның оқу үдерісіне енгізілді, бағдарлама мен хрестоматиялық жинақ дайын. Тәжірибем республикалық ғылыми-практикалық конференцияда таныстырылды. Ал ең басты жетістігім — <b>оқушыларым</b>: олар мәнерлеп оқу, эссе және зерттеу жобалары байқауларында жүлделі орындар алды. «Ы. Алтынсарин» төсбелгісі мен үшін — ұлы ұстаз алдындағы жауапкершілік.`,
+`Қорытындылай келе, Ыбырай мұрасы — мұражайдағы жәдігер емес, <b>бүгінгі сабақтағы тірі құрал</b>. «Ыбырайтану» курсы баланы білімге құштар, еңбексүйгіш, адал әрі отаншыл тұлға етіп тәрбиелеуге негіз қалайды. Бұл курсты кез келген бастауыш сынып мұғалімі өз сабағында қолдана алады. Сөзімді Ыбырай атамыздың өз сөзімен аяқтағым келеді: <b>«Кел, балалар, оқылық! Оқығанды көңілге ықыласпен тоқылық!»</b> <i>[Кідіріс.]</i> Назарларыңызға рахмет!`
 ];
 
 /* ===================== сахна масштабы ===================== */
 const stage = document.getElementById('stage');
-function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+// Слайд әрқашан 16:9: экранға толық сыйып, қалған жері қара жиек болады (проектордағыдай).
+// Сөз мәтіні ашық тұрса (кең экранда), слайд сол жақтағы бос орынға сыйғызылады.
+function fit(){
+  const side = document.getElementById('notes').classList.contains('on') && innerWidth > 1100 ? 440 : 0;
+  const W = innerWidth - side, H = innerHeight, s = Math.min(W/1600, H/900);
+  stage.style.left = (W/2) + 'px';
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
 addEventListener('resize', fit); fit();
 
-/* ===================== жұлдыздар ===================== */
-const cv = document.getElementById('stars'), cx = cv.getContext('2d'); let stars = [];
-function initStars(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio;
-  stars = Array.from({length:260}, () => ({x:Math.random(), y:Math.random()*0.85, r:Math.random()*1.4+.3, t:Math.random()*6.28, s:.5+Math.random()*1.5})); }
-addEventListener('resize', initStars); initStars();
+/* ===================== жұлдыздар (слайдтың ішінде) ===================== */
+const cv = document.getElementById('stars'), cx = cv.getContext('2d'), SR = 1.5; let stars = [];
+cv.width = 1600*SR; cv.height = 900*SR;
+stars = Array.from({length:240}, () => ({x:Math.random(), y:Math.random()*0.85, r:Math.random()*1.4+.3, t:Math.random()*6.28, s:.5+Math.random()*1.5}));
 function drawStars(ts){
   const p = +getComputedStyle(document.documentElement).getPropertyValue('--p') || 0;
   cx.clearRect(0,0,cv.width,cv.height);
   for(const st of stars){ const a = (.35 + .65*Math.abs(Math.sin(st.t + ts/1000*st.s))) * (1 - p*.75);
-    cx.fillStyle = `rgba(255,244,220,${a})`; cx.beginPath(); cx.arc(st.x*cv.width, st.y*cv.height, st.r*devicePixelRatio, 0, 6.29); cx.fill(); }
+    cx.fillStyle = `rgba(255,244,220,${a})`; cx.beginPath(); cx.arc(st.x*cv.width, st.y*cv.height, st.r*SR, 0, 6.29); cx.fill(); }
   requestAnimationFrame(drawStars);
 }
 requestAnimationFrame(drawStars);
@@ -666,7 +713,7 @@ function renderNotes(){
   document.getElementById('nTxt').innerHTML = SCRIPT[cur];
   document.getElementById('nNext').textContent = cur < N-1 ? `Келесі: ${slides[cur+1].dataset.title}` : 'Соңғы слайд';
 }
-const toggleNotes = () => notes.classList.toggle('on');
+const toggleNotes = () => { notes.classList.toggle('on'); fit(); };
 document.getElementById('notesBtn').onclick = toggleNotes;
 document.getElementById('notesX').onclick = toggleNotes;
 const help = document.getElementById('help');
@@ -674,10 +721,29 @@ document.getElementById('helpBtn').onclick = () => help.classList.toggle('on');
 help.onclick = () => help.classList.remove('on');
 function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
 document.getElementById('fsBtn').onclick = fullscreen;
+document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));
+
+/* ===================== басып шығару (толық сөз) ===================== */
+(function buildPrint(){
+  let t = 0, h = `<h1>Ыбырай мұрасы — тәрбие бастауы</h1><div class="meta">Педагогикалық идеялар фестивалі · қорғау сөзі (7 минут)<br>Р. З. Жумабаева, М. Мақатаев атындағы №74 мектеп-гимназиясы</div>`;
+  slides.forEach((s,i) => { h += `<h2>${i+1}-слайд. ${s.dataset.title} (${fmt(t)}–${fmt(t+plan[i])})</h2><p>${SCRIPT[i]}</p>`; t += plan[i]; });
+  document.getElementById('print').innerHTML = h;
+})();
+document.getElementById('printBtn').onclick = () => window.print();
+
+/* ===================== бастау терезесі ===================== */
+const intro = document.getElementById('intro');
+function replay(){ const s = slides[cur]; s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); enter[s.id] && enter[s.id](); }
+function closeIntro(fs){ if (intro.classList.contains('off')) return; intro.classList.add('off'); if (fs) document.documentElement.requestFullscreen().catch(()=>{}); replay(); }
+document.getElementById('goFs').onclick = () => closeIntro(true);
+document.getElementById('goWin').onclick = () => closeIntro(false);
 
 addEventListener('keydown', e => {
   const tg = e.target; if (tg.isContentEditable || /INPUT|TEXTAREA/.test(tg.tagName)) { if (e.key === 'Escape') tg.blur(); return; }
   const k = e.key;
+  if (!intro.classList.contains('off')) { // бастау терезесі ашық: Enter/Space/F — толық экран, басқа перне — терезеде
+    e.preventDefault(); closeIntro(['Enter',' ','f','F','а','А'].includes(k)); return; }
+  if (k === 'p' || k === 'P' || k === 'з' || k === 'З') { window.print(); return; }
   if (['ArrowRight','PageDown',' ','Enter'].includes(k)) { e.preventDefault(); go(cur+1); }
   else if (['ArrowLeft','PageUp','Backspace'].includes(k)) { e.preventDefault(); go(cur-1); }
   else if (k === 'Home') go(0); else if (k === 'End') go(N-1);
@@ -687,7 +753,7 @@ addEventListener('keydown', e => {
   else if (k === 'n' || k === 'N' || k === 'т' || k === 'Т') toggleNotes();
   else if (k === 'f' || k === 'F' || k === 'а' || k === 'А') fullscreen();
   else if (k === '?' ) help.classList.toggle('on');
-  else if (k === 'Escape') { help.classList.remove('on'); notes.classList.remove('on'); }
+  else if (k === 'Escape') { help.classList.remove('on'); if (notes.classList.contains('on')) toggleNotes(); }
 });
 
 /* ===================== 1. 108 : 1 ===================== */
